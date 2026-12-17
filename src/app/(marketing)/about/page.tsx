@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Compass,
+  Eye,
   FileCheck2,
   GraduationCap,
   HeartHandshake,

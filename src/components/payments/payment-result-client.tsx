@@ -358,7 +358,7 @@ export function PaymentResultClient({ mode }: { mode: PaymentResultMode }) {
   const verifyQuery = useQuery({
     queryKey: ["payments", "result", mode, appointmentParam, transactionParam],
     queryFn: async () => {
-      let id = appointmentParam;
+      let id: string | null = appointmentParam;
       if (!id && transactionParam) {
         const paymentsData = await apiFetch<PaymentsResponse>("/payments/mine");
         const list = Array.isArray(paymentsData?.payments) ? paymentsData.payments : [];
@@ -646,7 +646,9 @@ export function PaymentResultClient({ mode }: { mode: PaymentResultMode }) {
       );
     }
 
-    const pollExhausted = verifyQuery.dataUpdateCount >= 6;
+    const pollExhausted =
+      "dataUpdateCount" in verifyQuery &&
+      Number(verifyQuery.dataUpdateCount) >= 6;
 
     return (
       <ResultShell>

@@ -2,12 +2,41 @@
 
 import * as React from "react";
 import Script from "next/script";
-import { Chrome, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import "@/types/google";
 
 const GSI_SRC = "https://accounts.google.com/gsi/client";
+
+/** Four-colour Google "G" mark for the fallback trigger. */
+function GoogleGlyph({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.86c2.26-2.08 3.58-5.15 3.58-8.64Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.86-3c-1.07.72-2.45 1.15-4.09 1.15-3.14 0-5.8-2.12-6.75-4.97H1.27v3.1A12 12 0 0 0 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.25 14.27a7.2 7.2 0 0 1 0-4.54v-3.1H1.27a12 12 0 0 0 0 10.74l3.98-3.1Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.76c1.76 0 3.34.6 4.59 1.8l3.44-3.44C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.63l3.98 3.1C6.2 6.88 8.86 4.76 12 4.76Z"
+      />
+    </svg>
+  );
+}
 
 function getGoogleClientId(): string {
   const value = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
@@ -104,7 +133,7 @@ export function GoogleAuthButton({
           {busy ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
           ) : (
-            <Chrome className="size-[18px]" aria-hidden="true" />
+            <GoogleGlyph className="size-[18px]" />
           )}
           Continue with Google
         </Button>
