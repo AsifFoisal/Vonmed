@@ -58,7 +58,11 @@ function sanitizeFileSegment(value: string | undefined | null, fallback: string)
   return cleaned || fallback;
 }
 
-export function invoiceFilename(appointment: Appointment): string {
+export function invoiceFilename(
+  appointment: Pick<Appointment, "_id"> & {
+    payment?: { bookingRef?: string | null } | null;
+  }
+): string {
   const reference = appointment.payment?.bookingRef || appointment._id;
   return `vonmed-invoice-${sanitizeFileSegment(reference, "appointment")}.pdf`;
 }
