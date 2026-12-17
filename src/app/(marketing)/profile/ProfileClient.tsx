@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Bookmark,
@@ -27,8 +27,19 @@ import { dashboardPathForRole } from "@/lib/roles";
 import { buildLoginUrl } from "@/lib/session";
 import { formatDateValue } from "@/lib/utils";
 
+const PROFILE_TABS = ["personal", "security", "saved", "credentials"] as const;
+type ProfileTab = (typeof PROFILE_TABS)[number];
+
+function parseProfileTab(value: string | null): ProfileTab {
+  return value && (PROFILE_TABS as readonly string[]).includes(value)
+    ? (value as ProfileTab)
+    : "personal";
+}
+
 export function ProfileClient() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialTab = parseProfileTab(searchParams.get("tab"));
   const { user, loading } = useAuth();
 
   React.useEffect(() => {
@@ -107,7 +118,7 @@ export function ProfileClient() {
       {/* Settings tabs */}
       <section className="section-pad bg-background" aria-label="Profile settings">
         <div className="container-page">
-          <Tabs defaultValue="personal" className="w-full">
+          <Tabs defaultValue={initialTab} className="w-full">
             <TabsList className="h-auto min-h-11 w-full justify-start p-1 sm:w-fit">
               <TabsTrigger value="personal">
                 <UserRound aria-hidden="true" />

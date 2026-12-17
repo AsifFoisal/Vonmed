@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { FullPageLoader } from "@/components/common/full-page-loader";
 import { ProfileClient } from "./ProfileClient";
 
 export const metadata: Metadata = {
@@ -9,5 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default function ProfilePage() {
-  return <ProfileClient />;
+  return (
+    <Suspense fallback={<FullPageLoader label="Loading your profile…" />}>
+      <ProfileClient />
+    </Suspense>
+  );
 }
