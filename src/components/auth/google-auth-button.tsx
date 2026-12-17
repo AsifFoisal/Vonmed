@@ -5,7 +5,6 @@ import Script from "next/script";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import "@/types/google";
 
 const GSI_SRC = "https://accounts.google.com/gsi/client";
 
