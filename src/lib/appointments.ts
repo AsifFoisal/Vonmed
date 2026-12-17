@@ -72,15 +72,54 @@ export function prescriptionFilename(appointment: Appointment): string {
 /* -------------------------------------------------------------------------- */
 
 const REVIEWED_STORAGE_KEY = "vonmed_reviewed_appointments";
+export const REVIEWS_UPDATED_EVENT = "vonmed:reviews-updated";
+
+/** Parse the localStorage JSON blob into a set of reviewed appointment ids. */
+export function parseLocallyReviewedAppointments(snapshot: string): Set<string> {
+  if (!snapshot) return new Set();
+  try {
+    const parsed: unknown = JSON.parse(snapshot);
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.filter((item): item is string => typeof item === "string"));
+  } catch {
+    return new Set();
+  }
+}
+
+/** Snapshot string for `useSyncExternalStore` (stable primitive). */
+export function getReviewStorageSnapshot(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.localStorage.getItem(REVIEWED_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** Server snapshot during SSR / hydration. */
+export function getReviewServerSnapshot(): string {
+  return "";
+}
+
+export function subscribeReviewStorage(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === REVIEWED_STORAGE_KEY) onStoreChange();
+  };
+  window.addEventListener(REVIEWS_UPDATED_EVENT, onStoreChange);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(REVIEWS_UPDATED_EVENT, onStoreChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
 
 export function readLocallyReviewedAppointments(): Set<string> {
   if (typeof window === "undefined") return new Set();
   try {
-    const raw = window.localStorage.getItem(REVIEWED_STORAGE_KEY);
-    if (!raw) return new Set();
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return new Set();
-    return new Set(parsed.filter((item): item is string => typeof item === "string"));
+    return parseLocallyReviewedAppointments(
+      window.localStorage.getItem(REVIEWED_STORAGE_KEY) ?? ""
+    );
   } catch {
     return new Set();
   }
@@ -91,13 +130,12 @@ export function markLocallyReviewedAppointment(appointmentId: string): void {
   try {
     const current = readLocallyReviewedAppointments();
     current.add(appointmentId);
-    window.localStorage.setItem(
-      REVIEWED_STORAGE_KEY,
-      JSON.stringify(Array.from(current).slice(-200))
-    );
+    const next = JSON.stringify(Array.from(current).slice(-200));
+    window.localStorage.setItem(REVIEWED_STORAGE_KEY, next);
   } catch {
     // Storage may be unavailable (private mode); the server still guards reviews.
   }
+  window.dispatchEvent(new Event(REVIEWS_UPDATED_EVENT));
 }
 
 /** Some API builds expose optional review flags on the appointment object. */
