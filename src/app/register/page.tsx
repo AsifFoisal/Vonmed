@@ -33,14 +33,26 @@ import { cn, getRoleDashboardPath } from "@/lib/utils";
 
 const registerSchema = z
   .object({
-    name: z.string().trim().min(2, "Name must be at least 2 characters"),
-    email: z.string().trim().email("Please enter a valid email address"),
+    name: z
+      .string()
+      .trim()
+      .min(2, "Name must be at least 2 characters")
+      .max(80, "Name must be 80 characters or fewer"),
+    email: z
+      .string()
+      .trim()
+      .max(160, "Email is too long")
+      .email("Please enter a valid email address"),
     password: z
       .string()
+      .max(128, "Password is too long")
       .min(6, "At least 6 characters")
       .regex(/[A-Z]/, "Must include at least one uppercase letter")
       .regex(/[a-z]/, "Must include at least one lowercase letter"),
-    confirmPassword: z.string().min(1, "Please confirm your password"),
+    confirmPassword: z
+      .string()
+      .min(1, "Please confirm your password")
+      .max(128, "Password is too long"),
     role: z.enum(["user", "operator"]),
     image: z
       .string()
@@ -273,6 +285,8 @@ export default function RegisterPage() {
                   <Label htmlFor="reg-name">Full Name</Label>
                   <Input
                     id="reg-name"
+                    autoComplete="name"
+                    maxLength={80}
                     placeholder="e.g. Dr. Anika Rahman"
                     className="mt-1.5"
                     {...register("name")}
@@ -289,6 +303,10 @@ export default function RegisterPage() {
                   <Input
                     id="reg-email"
                     type="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    maxLength={160}
                     placeholder="you@domain.com"
                     className="mt-1.5"
                     {...register("email")}
@@ -333,6 +351,8 @@ export default function RegisterPage() {
                     <Input
                       id="reg-pass"
                       type={showPass ? "text" : "password"}
+                      autoComplete="new-password"
+                      maxLength={128}
                       placeholder="Min 6 chars"
                       className="pr-10"
                       {...register("password")}
@@ -357,6 +377,8 @@ export default function RegisterPage() {
                   <Input
                     id="reg-confirm"
                     type={showPass ? "text" : "password"}
+                    autoComplete="new-password"
+                    maxLength={128}
                     placeholder="Re-enter password"
                     className="mt-1.5"
                     {...register("confirmPassword")}
