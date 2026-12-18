@@ -50,9 +50,17 @@ import type {
 } from "@/types/vonmed";
 
 const personalSchema = z.object({
-  name: z.string().trim().min(2, "Name must be at least 2 characters"),
-  phone: z.string().trim().max(30).optional(),
-  location: z.string().trim().max(80).optional(),
+  name: z
+    .string()
+    .trim()
+    .min(2, "Name must be at least 2 characters")
+    .max(80, "Name must be 80 characters or fewer"),
+  phone: z.string().trim().max(30, "Phone number must be 30 characters or fewer").optional(),
+  location: z
+    .string()
+    .trim()
+    .max(120, "Location must be 120 characters or fewer")
+    .optional(),
   bio: z.string().trim().max(300, "Bio must be 300 characters or fewer").optional(),
 });
 
@@ -61,10 +69,14 @@ const passwordSchema = z
     currentPassword: z.string().min(1, "Current password is required"),
     newPassword: z
       .string()
+      .max(128, "Password is too long")
       .min(6, "At least 6 characters")
       .regex(/[A-Z]/, "Must include at least one uppercase letter")
       .regex(/[a-z]/, "Must include at least one lowercase letter"),
-    confirmPassword: z.string().min(1, "Please confirm your new password"),
+    confirmPassword: z
+      .string()
+      .min(1, "Please confirm your new password")
+      .max(128, "Password is too long"),
   })
   .refine((d) => d.newPassword === d.confirmPassword, {
     message: "Passwords do not match",
@@ -383,6 +395,8 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
                   <Label htmlFor="prof-name">Full Name</Label>
                   <Input
                     id="prof-name"
+                    autoComplete="name"
+                    maxLength={80}
                     className="mt-1.5"
                     {...personalForm.register("name")}
                   />
@@ -408,6 +422,10 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
                   <Label htmlFor="prof-phone">Phone Number</Label>
                   <Input
                     id="prof-phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    maxLength={30}
                     placeholder="+880 1711-000000"
                     className="mt-1.5"
                     {...personalForm.register("phone")}
@@ -417,6 +435,8 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
                   <Label htmlFor="prof-location">City / Location</Label>
                   <Input
                     id="prof-location"
+                    autoComplete="address-level2"
+                    maxLength={120}
                     placeholder="Dhaka"
                     className="mt-1.5"
                     {...personalForm.register("location")}
@@ -471,6 +491,7 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
                 <Input
                   id="curr-pass"
                   type="password"
+                  autoComplete="current-password"
                   className="mt-1.5"
                   {...passwordForm.register("currentPassword")}
                 />
@@ -485,6 +506,8 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
                 <Input
                   id="new-pass"
                   type="password"
+                  autoComplete="new-password"
+                  maxLength={128}
                   className="mt-1.5"
                   {...passwordForm.register("newPassword")}
                 />
@@ -499,6 +522,8 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
                 <Input
                   id="conf-pass"
                   type="password"
+                  autoComplete="new-password"
+                  maxLength={128}
                   className="mt-1.5"
                   {...passwordForm.register("confirmPassword")}
                 />
