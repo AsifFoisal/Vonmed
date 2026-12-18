@@ -54,7 +54,7 @@ The build is Vercel-ready, but this workspace has no Git remote, Vercel CLI/toke
 - JWT auth stored in `localStorage.vonmed_token` plus a JS-readable `vonmed_token` cookie.
 - Edge `middleware.ts` verifying HS256 JWTs with `jose` + `JWT_SECRET`; role routing; callback URL preservation; per-role layout guards via `RoleGuard`.
 - Automatic session-expiry handling on `401` and forced logout on `403` suspension.
-- Light/dark theme (`next-themes`) with the Vonmed teal palette, Plus Jakarta Sans headings and Inter body text.
+- Light/dark theme (`next-themes`) with the Vonmed royal-blue palette and Plus Jakarta Sans throughout.
 - Route-level loading skeletons (`/`, `/doctors`, `/profile`, `/dashboard/*`), empty states, error states with retry, 404, route error boundary and global error boundary.
 - Responsive layouts with keyboard-navigable menus/dialogs, focus rings and reduced-motion support via `motion/react`'s `useReducedMotion`.
 - All user notifications use Sonner toasts — native `alert`/`confirm`/`prompt` are blocked by ESLint (`no-alert: error`).
@@ -256,10 +256,10 @@ Every route has a colocated `page.tsx`; loading states exist for the home, docto
 
 ## Design system
 
-- **Light theme:** background `#F6FAF9`, surface `#FFFFFF`, elevated `#DFF3EE`, primary `#0F766E`, primary-deep `#0B5563`, accent `#14B8A6`, coral `#FF7A59`.
-- **Dark theme:** background `#071317`, surface `#0D2024`, elevated `#122A2F`, primary `#2DD4BF`.
-- **Typography:** Plus Jakarta Sans for headings (`font-display`), Inter for body text, loaded with `next/font`.
-- **Primitives:** teal-tinted Tailwind v4 tokens (`bg-background`, `bg-surface`, `text-foreground`, `text-muted`, `border-border`, `bg-primary`, …) defined in `src/app/globals.css`.
+- **Light theme:** canvas `#D9DADC`, surface `#FFFFFF`, elevated `#F6F7F9`, ink `#0D1117`, muted `#4B5563`, primary `#0066FF`, primary-deep `#0052CC`, accent `#A3C8FF`, coral `#FF6B57`.
+- **Dark theme:** background `#080D17`, surface `#0F1726`, elevated `#172033`, primary `#4D94FF`, primary-deep `#3B82F6`, accent `#A3C8FF`.
+- **Typography:** Plus Jakarta Sans for both display and body text (`font-display` / `font-sans`), loaded with `next/font`.
+- **Primitives:** blue-tinted Tailwind v4 tokens (`bg-background`, `bg-surface`, `text-foreground`, `text-muted`, `border-border`, `bg-primary`, …) defined in `src/app/globals.css`, with pill buttons and the hero's blue glass-card treatment (`.hero-blue-card`, `.dept-pill`, `.hero-doctor-card`).
 - **Motion:** `motion/react` entrance/reveal helpers gate animations behind `useReducedMotion`; counts and reveals degrade gracefully when motion is reduced.
 - **Accessibility:** semantic landmarks, skip-to-content link, per-page h1, visible focus rings, ARIA labels on icon buttons and AA-conscious contrast.
 

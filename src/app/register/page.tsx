@@ -164,13 +164,13 @@ export default function RegisterPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-12">
       {/* Left Brand Panel */}
-      <aside className="hidden flex-col justify-between bg-gradient-to-br from-primary-deep via-[#0B5563] to-[#083B45] p-12 text-white lg:col-span-5 lg:flex">
+      <aside className="hidden flex-col justify-between bg-gradient-to-br from-[#0A2A66] via-[#0B4FD6] to-[#0066FF] p-12 text-white lg:col-span-5 lg:flex">
         <Link href="/" className="font-display text-2xl font-bold tracking-tight">
-          Von<span className="text-elevated">med</span>
+          Von<span className="text-accent">med</span>
         </Link>
 
         <div className="space-y-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-elevated">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
             Join Vonmed Today
           </p>
           <h1 className="font-display text-4xl font-bold leading-tight">
@@ -179,15 +179,15 @@ export default function RegisterPage() {
           </h1>
           <ul className="space-y-4 pt-2 text-sm text-white/85">
             <li className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-elevated" />
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
               <span>Strict role protection and verified clinical onboarding</span>
             </li>
             <li className="flex items-start gap-3">
-              <CalendarCheck className="mt-0.5 h-5 w-5 shrink-0 text-elevated" />
+              <CalendarCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
               <span>Real-time slot collision protection across all bookings</span>
             </li>
             <li className="flex items-start gap-3">
-              <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-elevated" />
+              <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
               <span>AI symptom guidance mapped directly to active doctors</span>
             </li>
           </ul>

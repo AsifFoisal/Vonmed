@@ -179,7 +179,7 @@ export default function AdminOverviewPage() {
                   type="monotone"
                   dataKey="revenue"
                   name="Revenue (BDT)"
-                  stroke="#0F766E"
+                  stroke="#0066FF"
                   strokeWidth={2.5}
                   dot={{ r: 4 }}
                 />
@@ -202,7 +202,7 @@ export default function AdminOverviewPage() {
                 <Bar
                   dataKey="appointments"
                   name="Appointments"
-                  fill="#14B8A6"
+                  fill="#6EA6FF"
                   radius={[8, 8, 0, 0]}
                 />
               </BarChart>

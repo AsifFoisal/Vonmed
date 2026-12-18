@@ -124,15 +124,15 @@ function LoginFormInner() {
   return (
     <div className="grid min-h-screen lg:grid-cols-12">
       {/* Left Brand Panel */}
-      <aside className="hidden flex-col justify-between bg-gradient-to-br from-primary-deep via-[#0B5563] to-[#083B45] p-12 text-white lg:col-span-5 lg:flex">
+      <aside className="hidden flex-col justify-between bg-gradient-to-br from-[#0A2A66] via-[#0B4FD6] to-[#0066FF] p-12 text-white lg:col-span-5 lg:flex">
         <div className="flex items-center justify-between">
           <Link href="/" className="font-display text-2xl font-bold tracking-tight">
-            Von<span className="text-elevated">med</span>
+            Von<span className="text-accent">med</span>
           </Link>
         </div>
 
         <div className="space-y-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-elevated">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
             Bangladesh Specialist Network
           </p>
           <h1 className="font-display text-4xl font-bold leading-tight">
@@ -141,15 +141,15 @@ function LoginFormInner() {
           </h1>
           <ul className="space-y-4 pt-2 text-sm text-white/85">
             <li className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-elevated" />
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
               <span>BMDC-verified consultants across 6+ specialties</span>
             </li>
             <li className="flex items-start gap-3">
-              <CalendarCheck className="mt-0.5 h-5 w-5 shrink-0 text-elevated" />
+              <CalendarCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
               <span>Instant online & clinic slot confirmations</span>
             </li>
             <li className="flex items-start gap-3">
-              <FileText className="mt-0.5 h-5 w-5 shrink-0 text-elevated" />
+              <FileText className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
               <span>Downloadable PDF receipts and digital prescriptions</span>
             </li>
           </ul>

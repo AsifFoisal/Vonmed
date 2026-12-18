@@ -24,7 +24,7 @@ export function ThemeToggle() {
       size="icon"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="h-9 w-9 rounded-xl border border-border/70 bg-surface/80"
+      className="h-9 w-9 rounded-full border border-border/70 bg-elevated/80"
     >
       {mounted ? (
         isDark ? (

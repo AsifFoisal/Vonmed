@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Book BMDC-verified Bangladeshi specialists online or in-person, consult AI triage guidance and manage prescriptions and invoices.",
     start_url: "/",
     display: "standalone",
-    background_color: "#F6FAF9",
-    theme_color: "#0F766E",
+    background_color: "#D9DADC",
+    theme_color: "#0066FF",
     icons: [
       {
         src: "/icon.svg",

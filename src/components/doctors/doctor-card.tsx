@@ -33,7 +33,7 @@ export function DoctorCard({
   actionLabel = "View & Book",
 }: DoctorCardProps) {
   return (
-    <article className="group flex h-full flex-col rounded-2xl border border-border bg-surface p-5 shadow-[0_6px_24px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_14px_34px_rgba(11,85,99,0.10)]">
+    <article className="group flex h-full flex-col rounded-2xl border border-border bg-surface p-5 shadow-[0_6px_24px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_14px_34px_rgba(0,102,255,0.12)]">
       {/* Top row: Portrait + Core Identity */}
       <div className="flex items-start gap-4">
         <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-border bg-elevated">

@@ -3,38 +3,38 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f6faf9;
+  --bg: #d9dadc;
   --surface: #ffffff;
-  --elevated: #dff3ee;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --muted: #64748b;
-  --primary: #0f766e;
-  --primary-deep: #0b5563;
-  --primary-hover: #115e59;
+  --elevated: #f6f7f9;
+  --border: #e5e8ee;
+  --text: #0d1117;
+  --muted: #4b5563;
+  --primary: #0066ff;
+  --primary-deep: #0052cc;
+  --primary-hover: #0052cc;
   --primary-foreground: #ffffff;
-  --accent: #14b8a6;
-  --coral: #ff7a59;
+  --accent: #a3c8ff;
+  --coral: #ff6b57;
   --success: #059669;
   --warning: #d97706;
   --danger: #dc2626;
 }
 
 .dark {
-  --bg: #071317;
-  --surface: #0d2024;
-  --elevated: #122a2f;
-  --border: #1e3a3f;
-  --text: #e6f4f1;
-  --muted: #94a3b8;
-  --primary: #2dd4bf;
-  --primary-deep: #2dd4bf;
-  --primary-hover: #14b8a6;
-  --primary-foreground: #04211c;
-  --accent: #2dd4bf;
-  --coral: #ff7a59;
-  --success: #10b981;
-  --warning: #f59e0b;
+  --bg: #080d17;
+  --surface: #0f1726;
+  --elevated: #172033;
+  --border: #243149;
+  --text: #eef3ff;
+  --muted: #9aa8c2;
+  --primary: #4d94ff;
+  --primary-deep: #3b82f6;
+  --primary-hover: #6aa6ff;
+  --primary-foreground: #04142e;
+  --accent: #a3c8ff;
+  --coral: #ff7a66;
+  --success: #34d399;
+  --warning: #fbbf24;
   --danger: #f87171;
 }
 
@@ -55,10 +55,10 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-card: 16px;
+  --radius-card: 20px;
 }
 
 html {
@@ -70,6 +70,7 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -78,6 +79,99 @@ h3,
 h4,
 .font-display {
   font-family: var(--font-display);
+}
+
+/* ============================================================
+   Home hero — Vonmed blue glass system
+   ============================================================ */
+
+.hero-blue-card {
+  background: linear-gradient(180deg, #b5d3ff 0%, #6ea6ff 42%, #0066ff 100%);
+  border-radius: 36px;
+}
+
+/* Floating vertical frosted social pill */
+.social-pill {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+
+/* Glassmorphic floating department pills */
+.dept-pill {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease;
+  cursor: pointer;
+  user-select: none;
+}
+.dept-pill-blue {
+  background: linear-gradient(135deg, rgba(138, 184, 255, 0.62), rgba(59, 130, 246, 0.42));
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(0, 62, 179, 0.18);
+}
+.dept-pill-coral {
+  background: linear-gradient(135deg, rgba(244, 114, 102, 0.78), rgba(220, 68, 55, 0.58));
+  border: 1px solid rgba(255, 224, 219, 0.65);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(185, 28, 28, 0.22);
+}
+.dept-pill-frost {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.48), rgba(203, 225, 255, 0.35));
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(0, 62, 179, 0.14);
+}
+.dept-pill:hover {
+  z-index: 40 !important;
+  transform: scale(1.08) rotate(0deg) !important;
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.22);
+}
+
+/* Specialist portraits in the hero carousel */
+.hero-doctor-card {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease;
+}
+.hero-doctor-card-center {
+  transform: rotate(-6deg) translateY(-6px);
+  border: 4px solid #ffffff;
+  box-shadow: 0 22px 44px -12px rgba(15, 23, 42, 0.2);
+  z-index: 10;
+}
+.hero-doctor-card:hover {
+  transform: rotate(0deg) translateY(-8px) scale(1.03);
+  box-shadow: 0 24px 48px -12px rgba(0, 102, 255, 0.25);
+  z-index: 20;
+}
+
+@keyframes gentleFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.hologram-float {
+  animation: gentleFloat 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hologram-float {
+    animation: none;
+  }
+  .dept-pill,
+  .hero-doctor-card {
+    transition: none;
+  }
 }
 
 /* Custom calm scrollbar */

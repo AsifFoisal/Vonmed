@@ -3,46 +3,29 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import {
   Search,
-  MapPin,
   Sparkles,
   ArrowRight,
-  ShieldCheck,
+  ArrowLeft,
   CalendarCheck,
   CreditCard,
   Video,
   Star,
   ChevronLeft,
   ChevronRight,
-  Stethoscope,
-  Clock,
-  CheckCircle2,
 } from "lucide-react";
+import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { DoctorCard } from "@/components/doctors/doctor-card";
 import { DepartmentIcon } from "@/components/departments/department-icon";
-import {
-  AnimatedCounter,
-  ImageReveal,
-  MotionReveal,
-  fadeLeftVariant,
-  fadeUpVariant,
-} from "@/components/motion/primitives";
-import { cn } from "@/lib/utils";
+import { MotionReveal, AnimatedCounter } from "@/components/motion/primitives";
+import { HeroSilhouette } from "@/components/home/hero-silhouette";
+import { cn, formatBdt } from "@/lib/utils";
 import type {
   Department,
   DoctorCard as DoctorCardType,
@@ -81,14 +64,171 @@ const STEPS = [
   },
 ];
 
+const HERO_PORTRAITS = [
+  "/images/doc-farhana.jpg",
+  "/images/doc-kamrul.jpg",
+  "/images/doc-nusrat.jpg",
+  "/images/doc-mahmud.jpg",
+];
+
+const HERO_PILL_POSITIONS = [
+  "left-[10%] top-[10%]",
+  "right-[12%] top-[8%]",
+  "right-[3%] top-[32%]",
+  "left-[8%] top-[54%]",
+  "right-[18%] top-[56%]",
+  "right-[2%] bottom-[4%]",
+];
+
+const HERO_PILL_TONES = [
+  "dept-pill-blue",
+  "dept-pill-frost",
+  "dept-pill-blue",
+  "dept-pill-blue",
+  "dept-pill-coral",
+  "dept-pill-blue",
+];
+
+const HERO_PILL_ROTATIONS = [34, 32, 8, -42, 42, -38];
+
+const SOCIAL_LINKS = [
+  {
+    label: "Instagram",
+    icon: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+      </svg>
+    ),
+  },
+  {
+    label: "Telegram",
+    icon: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M21.93 3.24a1.5 1.5 0 0 0-1.64-.24L2.5 10.6a1.5 1.5 0 0 0 .14 2.81l4.87 1.62 1.88 5.66a1.5 1.5 0 0 0 2.52.58l2.6-2.54 4.35 3.16a1.5 1.5 0 0 0 2.34-.91l2.87-16.1a1.5 1.5 0 0 0-.14-1.64ZM9.7 14.37l7.92-5.4-6.18 6.95-.52 3.1-1.22-4.65Z" />
+      </svg>
+    ),
+  },
+  {
+    label: "X",
+    icon: (
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+      </svg>
+    ),
+  },
+];
+
+function HeroDoctorCard({
+  doctor,
+  portrait,
+  center,
+}: {
+  doctor: DoctorCardType;
+  portrait: string;
+  center?: boolean;
+}) {
+  const [src, setSrc] = useState(doctor.image?.trim() || portrait);
+  const [failed, setFailed] = useState(false);
+  const initials =
+    doctor.name
+      .replace(/^Dr\.?\s*/i, "")
+      .split(/\s+/)
+      .map((part) => part[0])
+      .filter(Boolean)
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "VM";
+
+  const handleError = () => {
+    if (src !== portrait) {
+      setSrc(portrait);
+    } else {
+      setFailed(true);
+    }
+  };
+
+  return (
+    <Link
+      href={`/doctors/${doctor._id}`}
+      aria-label={`View ${doctor.name}, ${doctor.department.name}`}
+      title={`${doctor.name} — ${doctor.department.name} (${formatBdt(doctor.fee)})`}
+      className={cn(
+        "hero-doctor-card group relative block aspect-square overflow-hidden rounded-[22px] bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+        center ? "hero-doctor-card-center" : "border border-border/70"
+      )}
+    >
+      {failed ? (
+        <span
+          aria-hidden="true"
+          className="flex h-full w-full items-center justify-center bg-gradient-to-br from-accent/60 via-surface to-primary/25 font-display text-3xl font-bold text-primary"
+        >
+          {initials}
+        </span>
+      ) : (
+        <Image
+          src={src}
+          alt=""
+          fill
+          sizes="(max-width: 640px) 45vw, 220px"
+          className="object-cover object-top"
+          onError={handleError}
+        />
+      )}
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 block bg-gradient-to-t from-slate-900/80 via-slate-900/40 to-transparent p-2.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+        <span className="block truncate text-[12px] font-semibold leading-tight text-white">
+          {doctor.name}
+        </span>
+        <span className="block truncate text-[10.5px] text-blue-200">
+          {doctor.department.name} • ★{" "}
+          {doctor.ratingAvg > 0 ? doctor.ratingAvg.toFixed(1) : "New"}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+function SeeAllCard() {
+  return (
+    <Link
+      href="/doctors"
+      className="flex aspect-square items-center justify-center gap-2 rounded-[22px] bg-elevated text-[14px] font-semibold text-foreground transition-all duration-200 hover:-translate-y-1 hover:bg-[#e9eef5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 dark:hover:bg-elevated/70"
+    >
+      <span>See all</span>
+      <ArrowRight className="h-4 w-4" />
+    </Link>
+  );
+}
+
 export function HomeClient() {
-  const router = useRouter();
   const prefersReduced = useReducedMotion();
 
-  const [selectedDept, setSelectedDept] = useState("all");
-  const [cityQuery, setCityQuery] = useState("");
   const [testimonialIdx, setTestimonialIdx] = useState(0);
   const [sliderPaused, setSliderPaused] = useState(false);
+  const [doctorStart, setDoctorStart] = useState(0);
 
   const { data: deptData, isLoading: deptLoading } = useQuery({
     queryKey: ["departments"],
@@ -121,6 +261,50 @@ export function HomeClient() {
   const stats = statsData?.stats;
   const testimonials = testimonialData?.testimonials ?? [];
 
+  const doctorCount = featuredDoctors.length;
+  const visibleDoctors = Array.from(
+    { length: Math.min(3, doctorCount) },
+    (_, offset) => {
+      const index = (doctorStart + offset) % doctorCount;
+      return {
+        doctor: featuredDoctors[index],
+        portrait: HERO_PORTRAITS[index % HERO_PORTRAITS.length],
+      };
+    }
+  );
+
+  const heroPills = [
+    ...departments.slice(0, 6).map((dept, idx) => ({
+      key: dept._id,
+      label: dept.name,
+      href: `/doctors?department=${encodeURIComponent(dept.slug)}`,
+      position: HERO_PILL_POSITIONS[idx % HERO_PILL_POSITIONS.length],
+      tone: HERO_PILL_TONES[idx % HERO_PILL_TONES.length],
+      rotate: HERO_PILL_ROTATIONS[idx % HERO_PILL_ROTATIONS.length],
+    })),
+    {
+      key: "ai-triage",
+      label: "AI Triage",
+      href: "/ai-assistant",
+      position: "left-[40%] top-[30%]",
+      tone: "dept-pill-coral",
+      rotate: -18,
+    },
+    {
+      key: "telehealth",
+      label: "Telehealth",
+      href: "/doctors",
+      position: "left-[42%] top-[76%]",
+      tone: "dept-pill-frost",
+      rotate: -10,
+    },
+  ];
+
+  const cycleDoctors = (direction: 1 | -1) => {
+    if (doctorCount <= 1) return;
+    setDoctorStart((prev) => (prev + direction + doctorCount) % doctorCount);
+  };
+
   useEffect(() => {
     if (prefersReduced || sliderPaused || testimonials.length <= 1) return;
     const timer = setInterval(() => {
@@ -129,188 +313,158 @@ export function HomeClient() {
     return () => clearInterval(timer);
   }, [prefersReduced, sliderPaused, testimonials.length]);
 
-  const handleHeroSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    if (selectedDept && selectedDept !== "all") {
-      params.set("department", selectedDept);
-    }
-    if (cityQuery.trim()) {
-      params.set("location", cityQuery.trim());
-    }
-    const qs = params.toString();
-    router.push(qs ? `/doctors?${qs}` : "/doctors");
-  };
-
   const activeTestimonial = testimonials[testimonialIdx] ?? null;
 
   return (
     <main className="overflow-x-clip">
       {/* 1. HERO SECTION */}
-      <section className="relative border-b border-border bg-gradient-to-br from-background via-elevated/45 to-background py-14 sm:py-20 lg:py-24">
-        {/* Subtle radial glow */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-0 h-96 w-96 rounded-full bg-primary/10 blur-3xl"
-        />
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-7">
-            <motion.div
-              variants={prefersReduced ? undefined : fadeLeftVariant}
-              initial={prefersReduced ? false : "hidden"}
-              animate={prefersReduced ? false : "visible"}
-              custom={0.2}
-              className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-surface px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-primary shadow-xs"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              BMDC-Verified Specialists Across Bangladesh
-            </motion.div>
+      <section className="px-3 pb-4 pt-5 sm:px-6 sm:pt-6 md:px-10">
+        <div className="relative mx-auto w-full max-w-[1320px] overflow-hidden rounded-[24px] bg-surface px-5 pb-10 pt-6 shadow-[0_32px_80px_-24px_rgba(15,23,42,0.16)] sm:rounded-[32px] sm:px-10 sm:pb-12 sm:pt-8 lg:px-14 lg:pb-14 lg:pt-10">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+            {/* LEFT COLUMN */}
+            <section className="flex flex-col justify-between lg:col-span-7 lg:pr-6">
+              <div className="max-w-[600px]">
+                <h1 className="font-display text-[40px] font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-[52px] xl:text-[62px]">
+                  Your trusted partner in healthcare
+                </h1>
+                <p className="mt-6 max-w-[490px] text-[15px] leading-[1.6] text-muted sm:text-[16px]">
+                  Our verified medical specialists, live consultation slots, and
+                  built-in AI health assistant help you book smarter, get care
+                  faster, and stay confident at every step.
+                </p>
 
-            <motion.h1
-              variants={prefersReduced ? undefined : fadeLeftVariant}
-              initial={prefersReduced ? false : "hidden"}
-              animate={prefersReduced ? false : "visible"}
-              custom={0.3}
-              className="mt-5 font-display text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-[54px]"
-            >
-              Trusted Specialist Care,{" "}
-              <span className="text-primary">Booked in Minutes.</span>
-            </motion.h1>
-
-            <motion.p
-              variants={prefersReduced ? undefined : fadeLeftVariant}
-              initial={prefersReduced ? false : "hidden"}
-              animate={prefersReduced ? false : "visible"}
-              custom={0.4}
-              className="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg"
-            >
-              Connect with senior cardiologists, neurologists, pediatricians,
-              and internal medicine consultants across Dhaka, Chattogram,
-              Sylhet, and beyond—online or in-clinic with instant slot
-              confirmation.
-            </motion.p>
-
-            {/* Hero Search Bar */}
-            <motion.form
-              onSubmit={handleHeroSearch}
-              variants={prefersReduced ? undefined : fadeLeftVariant}
-              initial={prefersReduced ? false : "hidden"}
-              animate={prefersReduced ? false : "visible"}
-              custom={0.4}
-              className="mt-8 rounded-2xl border border-border bg-surface p-2.5 shadow-[0_20px_50px_rgba(11,85,99,0.10)]"
-            >
-              <div className="grid gap-2.5 sm:grid-cols-12">
-                <div className="sm:col-span-5">
-                  <Select value={selectedDept} onValueChange={setSelectedDept}>
-                    <SelectTrigger
-                      aria-label="Choose specialty or department"
-                      className="h-11 border-transparent bg-background/80"
-                    >
-                      <Stethoscope className="mr-1.5 h-4 w-4 text-primary" />
-                      <SelectValue placeholder="All specialties" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All specialties</SelectItem>
-                      {departments.map((dept) => (
-                        <SelectItem key={dept._id} value={dept.slug}>
-                          {dept.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="relative sm:col-span-4">
-                  <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
-                  <Input
-                    value={cityQuery}
-                    onChange={(e) => setCityQuery(e.target.value)}
-                    placeholder="City (e.g. Dhaka)"
-                    aria-label="Filter by city"
-                    className="h-11 border-transparent bg-background/80 pl-9"
-                  />
-                </div>
-
-                <div className="sm:col-span-3">
-                  <Button
-                    type="submit"
-                    size="lg"
-                    className="h-11 w-full rounded-xl font-semibold"
+                <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                  <Link
+                    href="/doctors"
+                    className="inline-flex items-center justify-center rounded-full bg-primary px-7 py-3.5 text-[14.5px] font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-hover active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                   >
-                    <Search className="h-4 w-4" />
-                    Find Doctor
-                  </Button>
+                    Book an Appointment
+                  </Link>
+                  <Link
+                    href="/ai-assistant"
+                    className="inline-flex items-center justify-center rounded-full border border-border bg-surface px-7 py-3.5 text-[14.5px] font-semibold text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-elevated active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                  >
+                    AI Health Assistant
+                  </Link>
                 </div>
               </div>
-            </motion.form>
 
-            {/* Secondary AI CTA + Trust Strip */}
-            <motion.div
-              variants={prefersReduced ? undefined : fadeUpVariant}
-              initial={prefersReduced ? false : "hidden"}
-              animate={prefersReduced ? false : "visible"}
-              custom={0.5}
-              className="mt-6 flex flex-wrap items-center gap-4"
-            >
-              <Button variant="coral" asChild>
-                <Link href="/ai-assistant">
-                  <Sparkles className="h-4 w-4" />
-                  Talk to AI Health Assistant
-                </Link>
-              </Button>
-              <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-muted">
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-success" />
-                  Zero hidden platform fee
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Clock className="h-4 w-4 text-primary" />
-                  Live 14-day schedule
-                </span>
+              {/* Meet Our Medical Experts carousel */}
+              <div id="specialists" className="mt-14 lg:mt-20">
+                <div className="mb-6 flex items-center justify-between">
+                  <h2 className="text-[16px] font-semibold text-foreground">
+                    Meet Our Medical Experts
+                  </h2>
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => cycleDoctors(-1)}
+                      disabled={doctorCount <= 1}
+                      aria-label="Previous specialist"
+                      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ArrowLeft className="h-[18px] w-[18px]" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => cycleDoctors(1)}
+                      disabled={doctorCount <= 1}
+                      aria-label="Next specialist"
+                      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md shadow-primary/25 transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ArrowRight className="h-[18px] w-[18px]" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 items-center gap-3.5 sm:grid-cols-4 sm:gap-4">
+                  {featuredLoading ? (
+                    <>
+                      {Array.from({ length: 3 }).map((_, i) => (
+                        <Skeleton
+                          key={i}
+                          className="aspect-square rounded-[22px]"
+                        />
+                      ))}
+                      <SeeAllCard />
+                    </>
+                  ) : visibleDoctors.length > 0 ? (
+                    <>
+                      {visibleDoctors.map(({ doctor, portrait }, idx) => (
+                        <HeroDoctorCard
+                          key={doctor._id}
+                          doctor={doctor}
+                          portrait={portrait}
+                          center={idx === 1}
+                        />
+                      ))}
+                      <SeeAllCard />
+                    </>
+                  ) : (
+                    <>
+                      <div className="col-span-2 rounded-[22px] bg-elevated p-5 text-xs leading-relaxed text-muted sm:col-span-3 sm:text-sm">
+                        Our verified specialist panel is being updated. Browse
+                        all specialists to check today&apos;s availability.
+                      </div>
+                      <SeeAllCard />
+                    </>
+                  )}
+                </div>
               </div>
-            </motion.div>
-          </div>
+            </section>
 
-          {/* Right Editorial Hero Visual + Rotating Badge */}
-          <div className="relative lg:col-span-5">
-            <ImageReveal className="aspect-[4/3] w-full rounded-3xl border border-border shadow-[0_24px_60px_rgba(11,85,99,0.14)] lg:aspect-[4/4.3]">
-              <Image
-                src="/images/hero-clinic.jpg"
-                alt="Modern Vonmed specialist consultation suite in Dhaka"
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 42vw"
-                className="object-cover"
-              />
-            </ImageReveal>
+            {/* RIGHT COLUMN — blue hero card */}
+            <section className="relative mt-10 flex justify-center lg:col-span-5 lg:mt-10 lg:justify-end">
+              <div className="hero-blue-card relative flex h-[490px] w-full max-w-[460px] flex-col justify-end overflow-visible px-4 pb-4 pt-6 sm:h-[540px]">
+                {/* Floating social pill */}
+                <aside
+                  aria-label="Vonmed on social media"
+                  className="social-pill absolute left-2 top-12 z-30 flex flex-col items-center gap-4 rounded-full px-2.5 py-4 sm:-left-6 sm:top-16"
+                >
+                  {SOCIAL_LINKS.map((social) => (
+                    <button
+                      key={social.label}
+                      type="button"
+                      aria-label={`Vonmed on ${social.label}`}
+                      onClick={() =>
+                        toast(
+                          `Follow Vonmed on ${social.label} — our channel is launching soon.`
+                        )
+                      }
+                      className="cursor-pointer text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    >
+                      {social.icon}
+                    </button>
+                  ))}
+                </aside>
 
-            {/* Rotating Circular Badge */}
-            <motion.div
-              initial={prefersReduced ? false : { opacity: 0, y: 40 }}
-              animate={prefersReduced ? false : { opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.2 }}
-              className="absolute -bottom-5 -left-2 hidden sm:flex items-center gap-3 rounded-2xl border border-border bg-surface/95 p-3.5 shadow-xl backdrop-blur-md"
-            >
-              <motion.div
-                animate={prefersReduced ? undefined : { rotate: 360 }}
-                transition={
-                  prefersReduced
-                    ? undefined
-                    : { repeat: Infinity, duration: 10, ease: "linear" }
-                }
-                className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-dashed border-primary/40 bg-elevated/60 text-primary"
-              >
-                <ShieldCheck className="h-6 w-6" />
-              </motion.div>
-              <div>
-                <p className="font-display text-sm font-bold text-foreground">
-                  100% Verified Panel
-                </p>
-                <p className="text-xs text-muted">
-                  BMDC license audited
-                </p>
+                {/* Split bio / hologram silhouette */}
+                <div
+                  aria-hidden="true"
+                  className="hologram-float pointer-events-none absolute inset-x-0 -top-14 bottom-0 z-10 flex items-end justify-center sm:-top-16"
+                >
+                  <HeroSilhouette />
+                </div>
+
+                {/* Scattered glass department pills */}
+                <div className="relative z-20 h-[215px] w-full sm:h-[235px]">
+                  {heroPills.map((pill) => (
+                    <Link
+                      key={pill.key}
+                      href={pill.href}
+                      style={{ transform: `rotate(${pill.rotate}deg)` }}
+                      className={cn(
+                        "dept-pill absolute z-30 whitespace-nowrap rounded-full px-4 py-2 text-[12.5px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 sm:px-5 sm:py-2.5 sm:text-[13.5px]",
+                        pill.tone,
+                        pill.position
+                      )}
+                    >
+                      {pill.label}
+                    </Link>
+                  ))}
+                </div>
               </div>
-            </motion.div>
+            </section>
           </div>
         </div>
       </section>
@@ -380,7 +534,7 @@ export function HomeClient() {
           <MotionReveal variant="fadeUp" delay={0.2}>
             <div className="max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                Clinics & Departments
+                Clinics &amp; Departments
               </p>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 Browse by Medical Specialty
@@ -409,13 +563,13 @@ export function HomeClient() {
                 >
                   <Link
                     href={`/doctors?department=${encodeURIComponent(dept.slug)}`}
-                    className="group flex h-full flex-col rounded-2xl border border-border bg-background p-6 transition-all duration-300 hover:translate-x-1 hover:border-primary/40 hover:bg-surface hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                    className="group flex h-full flex-col rounded-2xl border border-border bg-surface p-6 transition-all duration-300 hover:translate-x-1 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                         <DepartmentIcon name={dept.icon} className="h-6 w-6" />
                       </div>
-                      <span className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-muted">
+                      <span className="rounded-full border border-border bg-elevated px-3 py-1 text-xs font-medium text-muted">
                         {dept.doctorCount ?? 0}{" "}
                         {(dept.doctorCount ?? 0) === 1
                           ? "Specialist"
@@ -564,7 +718,7 @@ export function HomeClient() {
             onBlur={() => setSliderPaused(false)}
           >
             <MotionReveal variant="fadeUp" delay={0.2} className="lg:col-span-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-elevated">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
                 Patient Stories
               </p>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
@@ -586,7 +740,7 @@ export function HomeClient() {
                           (prev - 1 + testimonials.length) % testimonials.length
                       )
                     }
-                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
@@ -598,7 +752,7 @@ export function HomeClient() {
                         (prev) => (prev + 1) % testimonials.length
                       )
                     }
-                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
@@ -647,7 +801,7 @@ export function HomeClient() {
                         {activeTestimonial.location}
                       </p>
                     </div>
-                    <span className="rounded-full bg-white/10 px-3 py-1 text-xs text-elevated">
+                    <span className="rounded-full bg-white/10 px-3 py-1 text-xs text-accent">
                       Verified Patient
                     </span>
                   </div>
@@ -661,7 +815,7 @@ export function HomeClient() {
       {/* 6. CLOSING CTA BAND */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <MotionReveal variant="fadeUp" delay={0.2}>
-          <div className="flex flex-col items-start justify-between gap-8 rounded-3xl border border-primary/20 bg-gradient-to-r from-elevated/70 via-surface to-elevated/40 p-8 sm:p-12 lg:flex-row lg:items-center">
+          <div className="flex flex-col items-start justify-between gap-8 rounded-3xl border border-primary/20 bg-gradient-to-r from-elevated/80 via-surface to-elevated/50 p-8 sm:p-12 lg:flex-row lg:items-center">
             <div className="max-w-xl">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
                 Ready When You Are

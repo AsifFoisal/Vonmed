@@ -94,7 +94,7 @@ export default function OperatorEarningsPage() {
               <Bar
                 dataKey="revenue"
                 name="Revenue (BDT)"
-                fill="#0F766E"
+                fill="#0066FF"
                 radius={[8, 8, 0, 0]}
               />
             </BarChart>

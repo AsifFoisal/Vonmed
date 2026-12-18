@@ -140,7 +140,7 @@ export default function OperatorOverviewPage() {
                     <Bar
                       dataKey="appointments"
                       name="Appointments"
-                      fill="#0F766E"
+                      fill="#0066FF"
                       radius={[8, 8, 0, 0]}
                     />
                   </BarChart>
@@ -163,8 +163,8 @@ export default function OperatorOverviewPage() {
                       type="monotone"
                       dataKey="revenue"
                       name="Revenue (BDT)"
-                      stroke="#14B8A6"
-                      fill="#14B8A6"
+                      stroke="#0066FF"
+                      fill="#0066FF"
                       fillOpacity={0.2}
                     />
                   </AreaChart>
