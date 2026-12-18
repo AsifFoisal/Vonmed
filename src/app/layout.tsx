@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
@@ -35,6 +35,14 @@ export const metadata: Metadata = {
       "Verified specialist consultations, instant slot scheduling, and digital health records across Bangladesh.",
     type: "website",
   },
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F6FAF9" },
+    { media: "(prefers-color-scheme: dark)", color: "#071317" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
