@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/providers/theme-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import { AuthProvider } from "@/providers/auth-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -20,17 +21,8 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-function resolveSiteUrl(): URL {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  try {
-    return new URL(configured || "http://localhost:3000");
-  } catch {
-    return new URL("http://localhost:3000");
-  }
-}
-
 export const metadata: Metadata = {
-  metadataBase: resolveSiteUrl(),
+  metadataBase: getSiteUrl(),
   title: {
     default: "Vonmed — Next-Gen Telehealth & Specialist Care Booking Platform",
     template: "%s | Vonmed",
