@@ -33,13 +33,26 @@ import {
 import type { ContactTicket } from "@/types/vonmed";
 
 const contactSchema = z.object({
-  name: z.string().trim().min(2, "Please enter your full name"),
-  email: z.string().trim().email("Please enter a valid email address"),
-  subject: z.string().trim().min(3, "Subject must be at least 3 characters"),
+  name: z
+    .string()
+    .trim()
+    .min(2, "Please enter your full name")
+    .max(80, "Name must be 80 characters or fewer"),
+  email: z
+    .string()
+    .trim()
+    .max(160, "Email is too long")
+    .email("Please enter a valid email address"),
+  subject: z
+    .string()
+    .trim()
+    .min(3, "Subject must be at least 3 characters")
+    .max(120, "Subject must be 120 characters or fewer"),
   message: z
     .string()
     .trim()
-    .min(10, "Message must be at least 10 characters"),
+    .min(10, "Message must be at least 10 characters")
+    .max(2000, "Message must be 2000 characters or fewer"),
 });
 
 type ContactFormValues = z.infer<typeof contactSchema>;
@@ -146,6 +159,8 @@ export default function ContactPage() {
                     <Label htmlFor="contact-name">Full Name</Label>
                     <Input
                       id="contact-name"
+                      autoComplete="name"
+                      maxLength={80}
                       placeholder="Tahmidul Islam"
                       className="mt-1.5"
                       {...register("name")}
@@ -161,6 +176,10 @@ export default function ContactPage() {
                     <Input
                       id="contact-email"
                       type="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      maxLength={160}
                       placeholder="you@domain.com"
                       className="mt-1.5"
                       {...register("email")}
@@ -177,6 +196,7 @@ export default function ContactPage() {
                   <Label htmlFor="contact-subject">Subject</Label>
                   <Input
                     id="contact-subject"
+                    maxLength={120}
                     placeholder="Booking inquiry or clinic onboarding"
                     className="mt-1.5"
                     {...register("subject")}
@@ -193,6 +213,7 @@ export default function ContactPage() {
                   <Textarea
                     id="contact-message"
                     rows={5}
+                    maxLength={2000}
                     placeholder="Share your booking reference or question..."
                     className="mt-1.5"
                     {...register("message")}
