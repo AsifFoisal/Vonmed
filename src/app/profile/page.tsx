@@ -270,6 +270,14 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
   const addCondition = () => {
     const trimmed = newCondition.trim();
     if (!trimmed) return;
+    if (conditions.length >= 30) {
+      toast.error("You can list up to 30 conditions treated.");
+      return;
+    }
+    if (trimmed.length > 80) {
+      toast.error("Each condition must be 80 characters or fewer.");
+      return;
+    }
     if (!conditions.includes(trimmed)) {
       setConditions((prev) => [...prev, trimmed]);
     }
@@ -623,6 +631,7 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
                   </Label>
                   <Input
                     id="cred-license"
+                    maxLength={60}
                     value={licenseNumber}
                     onChange={(e) => setLicenseNumber(e.target.value)}
                     placeholder="BMDC-A-48219"
@@ -636,6 +645,7 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
                   <Label htmlFor="cred-clinic">Primary Clinic / Hospital</Label>
                   <Input
                     id="cred-clinic"
+                    maxLength={160}
                     value={clinicName}
                     onChange={(e) => setClinicName(e.target.value)}
                     placeholder="Square Hospital, Dhaka"
@@ -648,6 +658,7 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
                     id="cred-exp"
                     type="number"
                     min={0}
+                    max={70}
                     value={experienceYears}
                     onChange={(e) => setExperienceYears(e.target.value)}
                     className="mt-1.5"
@@ -661,6 +672,7 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
                     id="cred-fee"
                     type="number"
                     min={100}
+                    max={1000000}
                     value={fee}
                     onChange={(e) => setFee(e.target.value)}
                     className="mt-1.5"
@@ -710,10 +722,13 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
               </div>
 
               <div>
-                <Label htmlFor="cond-input">Conditions Treated</Label>
+                <Label htmlFor="cond-input">
+                  Conditions Treated ({conditions.length}/30)
+                </Label>
                 <div className="mt-1.5 flex gap-2">
                   <Input
                     id="cond-input"
+                    maxLength={80}
                     value={newCondition}
                     onChange={(e) => setNewCondition(e.target.value)}
                     onKeyDown={(e) => {
@@ -727,6 +742,7 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
                   <Button
                     type="button"
                     variant="outline"
+                    disabled={conditions.length >= 30}
                     onClick={addCondition}
                   >
                     <Plus className="h-4 w-4" />
