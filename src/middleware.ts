@@ -84,6 +84,18 @@ function clearInvalidCookieAndContinue(): NextResponse {
   return response;
 }
 
+function withRefreshedCookie(request: NextRequest, response: NextResponse, token: string) {
+  response.cookies.set({
+    name: TOKEN_COOKIE,
+    value: token,
+    path: "/",
+    sameSite: "lax",
+    secure: request.nextUrl.protocol === "https:",
+    maxAge: 7 * 24 * 60 * 60,
+  });
+  return response;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isAuthPage = pathname === "/login" || pathname === "/register";
@@ -122,19 +134,11 @@ export async function middleware(request: NextRequest) {
 
   // Signed-in users never see the auth screens.
   if (isAuthPage) {
-    const response = NextResponse.redirect(
-      new URL(dashboardFor(role), request.url)
+    return withRefreshedCookie(
+      request,
+      NextResponse.redirect(new URL(dashboardFor(role), request.url)),
+      token
     );
-    // Refresh cookie lifetime opportunistically when visiting auth pages.
-    response.cookies.set({
-      name: TOKEN_COOKIE,
-      value: token,
-      path: "/",
-      sameSite: "lax",
-      secure: request.nextUrl.protocol === "https:",
-      maxAge: 7 * 24 * 60 * 60,
-    });
-    return response;
   }
 
   const required = requiredRoleFor(pathname);
@@ -142,7 +146,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(dashboardFor(role), request.url));
   }
 
-  return NextResponse.next();
+  return withRefreshedCookie(request, NextResponse.next(), token);
 }
 
 export const config = {

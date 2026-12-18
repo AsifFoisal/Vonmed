@@ -1,7 +1,12 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Toaster } from "sonner";
+import { ThemeProvider } from "@/providers/theme-provider";
+import { QueryProvider } from "@/providers/query-provider";
+import { AuthProvider } from "@/providers/auth-provider";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
-import { Providers } from "@/components/providers";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -9,81 +14,55 @@ const inter = Inter({
   display: "swap",
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-jakarta",
   display: "swap",
 });
 
-const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+function resolveSiteUrl(): URL {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  try {
+    return new URL(configured || "http://localhost:3000");
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
 
 export const metadata: Metadata = {
-  metadataBase: configuredSiteUrl ? new URL(configuredSiteUrl) : undefined,
+  metadataBase: resolveSiteUrl(),
   title: {
-    default: "Vonmed — Book Verified Specialists Across Bangladesh",
+    default: "Vonmed — Next-Gen Telehealth & Specialist Care Booking Platform",
     template: "%s | Vonmed",
   },
   description:
-    "Book BMDC-verified specialists in Dhaka, Chattogram, Sylhet, Rajshahi and Khulna. Choose a clinic or online slot, pay securely with SSLCommerz, and manage every consultation from one place.",
-  applicationName: "Vonmed",
-  keywords: [
-    "Vonmed",
-    "telehealth Bangladesh",
-    "book doctor Dhaka",
-    "verified specialists Bangladesh",
-    "online doctor consultation",
-    "clinic appointment",
-    "SSLCommerz",
-  ],
-  authors: [{ name: "Vonmed" }],
-  creator: "Vonmed",
-  publisher: "Vonmed",
-  formatDetection: { email: false, address: false, telephone: false },
+    "Book BMDC-verified Bangladeshi specialists online or in-person with live time slots, instant SSLCommerz checkout, AI triage guidance, and digital prescriptions.",
   openGraph: {
+    title: "Vonmed — Next-Gen Telehealth & Specialist Care",
+    description:
+      "Verified specialist consultations, instant slot scheduling, and digital health records across Bangladesh.",
     type: "website",
-    locale: "en_US",
-    siteName: "Vonmed",
-    title: "Vonmed — Next-Gen Telehealth & Specialist Care Booking",
-    description:
-      "Find verified specialists across Bangladesh, pick a slot that fits your day, and consult online or in person.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Vonmed — Next-Gen Telehealth & Specialist Care Booking",
-    description:
-      "Book BMDC-verified specialists across Bangladesh with secure payments and digital prescriptions.",
   },
 };
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6FAF9" },
-    { media: "(prefers-color-scheme: dark)", color: "#071317" },
-  ],
-};
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      data-scroll-behavior="smooth"
-      className={`${inter.variable} ${plusJakartaSans.variable}`}
+      className={`${inter.variable} ${jakarta.variable}`}
     >
-      <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
-        <a
-          href="#main-content"
-          className="sr-only z-[200] rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
-        >
-          Skip to main content
-        </a>
-        <Providers>{children}</Providers>
+      <body className="min-h-screen bg-background text-foreground antialiased">
+        <ThemeProvider>
+          <QueryProvider>
+            <AuthProvider>
+              <TooltipProvider delayDuration={200}>
+                {children}
+                <Toaster richColors position="top-right" closeButton />
+              </TooltipProvider>
+            </AuthProvider>
+          </QueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

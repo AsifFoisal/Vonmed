@@ -1,157 +1,160 @@
+"use client";
+
+import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
-  ArrowRight,
   BadgeCheck,
-  BriefcaseMedical,
-  Building2,
   MapPin,
+  Star,
+  BriefcaseMedical,
+  CalendarClock,
+  Heart,
+  ArrowRight,
 } from "lucide-react";
-import { RatingStars } from "@/components/common/rating-stars";
-import { SafeImage } from "@/components/common/safe-image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn, formatTaka, getInitials } from "@/lib/utils";
-import type { DoctorCard as DoctorCardType } from "@/types/api";
+import { cn, formatBdt, formatDateDisplay } from "@/lib/utils";
+import type { DoctorCard as DoctorCardType } from "@/types/vonmed";
 
 interface DoctorCardProps {
   doctor: DoctorCardType;
-  className?: string;
+  isSaved?: boolean;
+  onToggleSave?: (doctorId: string) => void;
+  savingBusy?: boolean;
+  actionLabel?: string;
 }
 
-/** Equal-height specialist card used on Home and Find Specialists. */
-export function DoctorCard({ doctor, className }: DoctorCardProps) {
-  const conditions = Array.isArray(doctor.conditionsTreated) ? doctor.conditionsTreated : [];
-
+export function DoctorCard({
+  doctor,
+  isSaved,
+  onToggleSave,
+  savingBusy,
+  actionLabel = "View & Book",
+}: DoctorCardProps) {
   return (
-    <article
-      className={cn(
-        "group flex h-full flex-col rounded-card border border-border bg-card p-5 text-card-foreground shadow-card transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary/35 hover:shadow-lift",
-        className
-      )}
-    >
-      <div className="flex items-start gap-3.5">
-        <span className="relative inline-flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary/10 font-display text-base font-bold text-primary ring-1 ring-border/70">
-          <span aria-hidden="true">{getInitials(doctor.name)}</span>
-          <SafeImage
-            src={doctor.image}
-            alt={`Portrait of ${doctor.name}`}
+    <article className="group flex h-full flex-col rounded-2xl border border-border bg-surface p-5 shadow-[0_6px_24px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_14px_34px_rgba(11,85,99,0.10)]">
+      {/* Top row: Portrait + Core Identity */}
+      <div className="flex items-start gap-4">
+        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-border bg-elevated">
+          <Image
+            src={doctor.image || "/images/doc-farhana.jpg"}
+            alt={doctor.name}
             fill
-            sizes="64px"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+            sizes="80px"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
-        </span>
+        </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-display text-[17px] font-bold leading-snug text-foreground">
-              <Link
-                href={`/doctors/${doctor._id}`}
-                className="rounded-md outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/60"
+            <Badge variant="secondary" className="mb-1.5 max-w-full truncate">
+              {doctor.department.name}
+            </Badge>
+            {onToggleSave && (
+              <button
+                type="button"
+                disabled={savingBusy}
+                onClick={() => onToggleSave(doctor._id)}
+                aria-label={isSaved ? "Remove from saved specialists" : "Save specialist"}
+                className={cn(
+                  "cursor-pointer rounded-full p-1.5 transition-colors hover:bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                  isSaved ? "text-coral" : "text-muted hover:text-coral"
+                )}
               >
-                {doctor.name}
-              </Link>
-            </h3>
-            {doctor.verifiedBadge ? (
+                <Heart
+                  className={cn("h-4 w-4", isSaved && "fill-current")}
+                />
+              </button>
+            )}
+          </div>
+
+          <h3 className="font-display flex items-center gap-1.5 text-base font-semibold leading-snug text-foreground">
+            <span className="truncate">{doctor.name}</span>
+            {doctor.verifiedBadge && (
               <BadgeCheck
-                className="mt-0.5 size-[18px] shrink-0 text-primary"
-                aria-label="Verified specialist"
+                className="h-4 w-4 shrink-0 text-primary"
+                aria-label="BMDC Verified Specialist"
               />
-            ) : null}
-          </div>
+            )}
+          </h3>
 
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <Badge variant="default">{doctor.department?.name ?? "Specialist"}</Badge>
-            {doctor.verifiedBadge ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
-                <BadgeCheck className="size-3.5" aria-hidden="true" />
-                Verified
-              </span>
-            ) : null}
+          <div className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+            <span className="font-semibold text-foreground">
+              {doctor.ratingAvg.toFixed(1)}
+            </span>
+            <span>({doctor.ratingCount} reviews)</span>
           </div>
         </div>
       </div>
 
-      <div className="mt-4 space-y-1.5 text-sm text-muted-foreground">
-        <p className="flex items-center gap-2">
-          <Building2 className="size-4 shrink-0 text-muted-foreground/80" aria-hidden="true" />
-          <span className="truncate">{doctor.clinicName}</span>
+      {/* Clinic, City, Experience */}
+      <div className="mt-4 space-y-2 text-xs text-muted">
+        <p className="flex items-center gap-2 truncate">
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+          <span className="truncate">
+            {doctor.clinicName} • {doctor.location}
+          </span>
         </p>
         <p className="flex items-center gap-2">
-          <MapPin className="size-4 shrink-0 text-muted-foreground/80" aria-hidden="true" />
-          <span className="truncate">{doctor.location}</span>
+          <BriefcaseMedical className="h-3.5 w-3.5 shrink-0 text-primary" />
+          <span>{doctor.experienceYears} years experience</span>
+          <span className="text-border">•</span>
+          <span className="truncate">{doctor.licenseNumber}</span>
         </p>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-xl border border-border/70 bg-muted/45 px-3 py-2.5">
-        <RatingStars rating={doctor.ratingAvg} count={doctor.ratingCount} />
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-          <BriefcaseMedical className="size-3.5" aria-hidden="true" />
-          {doctor.experienceYears}+ yrs experience
-        </span>
+      {/* Conditions pills */}
+      <div className="mt-3.5 flex flex-wrap gap-1.5">
+        {doctor.conditionsTreated.slice(0, 3).map((cond) => (
+          <span
+            key={cond}
+            className="rounded-lg border border-border/80 bg-background px-2 py-0.5 text-[11px] text-muted"
+          >
+            {cond}
+          </span>
+        ))}
       </div>
 
-      <div className="mt-3 min-h-[26px]">
-        {conditions.length > 0 ? (
-          <div className="flex flex-wrap gap-1.5">
-            {conditions.slice(0, 2).map((condition) => (
-              <span
-                key={condition}
-                className="inline-flex max-w-full items-center truncate rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
-              >
-                {condition}
-              </span>
-            ))}
-            {conditions.length > 2 ? (
-              <span className="inline-flex items-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold text-primary">
-                +{conditions.length - 2} more
-              </span>
-            ) : null}
+      {/* Next Available Slot Pill (Zocdoc pattern) */}
+      <div className="mt-4 rounded-xl border border-primary/15 bg-elevated/45 px-3 py-2 text-xs">
+        {doctor.nextAvailableSlot ? (
+          <div className="flex items-center justify-between gap-2 text-primary-deep dark:text-primary">
+            <span className="flex items-center gap-1.5 font-medium truncate">
+              <CalendarClock className="h-3.5 w-3.5 shrink-0" />
+              Next: {formatDateDisplay(doctor.nextAvailableSlot.date, "EEE, dd MMM")}{" "}
+              {doctor.nextAvailableSlot.startTime}
+            </span>
+            <span className="shrink-0 rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+              {doctor.nextAvailableSlot.mode}
+            </span>
           </div>
-        ) : null}
+        ) : (
+          <div className="flex items-center gap-1.5 text-muted">
+            <CalendarClock className="h-3.5 w-3.5 shrink-0 text-primary" />
+            <span>Instant booking schedule available</span>
+          </div>
+        )}
       </div>
 
-      <div className="mt-auto pt-4">
-        <div className="flex items-end justify-between gap-3 border-t border-border/80 pt-4">
-          <div className="min-w-0">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              Consultation fee
-            </p>
-            <p className="mt-0.5 font-display text-lg font-extrabold leading-tight text-foreground">
-              {formatTaka(doctor.fee)}
-            </p>
-          </div>
-          <Button asChild size="sm" className="shrink-0">
-            <Link href={`/doctors/${doctor._id}`}>
-              View &amp; Book
-              <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
-          </Button>
+      {/* Footer Fee + Action pinned to bottom */}
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4 mt-5">
+        <div>
+          <span className="block text-[11px] uppercase tracking-wider text-muted">
+            Consultation
+          </span>
+          <span className="font-display text-lg font-bold text-foreground">
+            {formatBdt(doctor.fee)}
+          </span>
         </div>
+        <Button size="sm" className="group/btn" asChild>
+          <Link href={`/doctors/${doctor._id}`}>
+            {actionLabel}
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5" />
+          </Link>
+        </Button>
       </div>
     </article>
-  );
-}
-
-export function DoctorCardSkeleton() {
-  return (
-    <div className="flex h-full flex-col rounded-card border border-border bg-card p-5 shadow-card">
-      <div className="flex items-start gap-3.5">
-        <div className="skeleton size-16 shrink-0 rounded-2xl" />
-        <div className="flex-1 space-y-2.5">
-          <div className="skeleton h-4 w-3/4" />
-          <div className="skeleton h-5 w-24 rounded-full" />
-        </div>
-      </div>
-      <div className="mt-4 space-y-2">
-        <div className="skeleton h-3.5 w-2/3" />
-        <div className="skeleton h-3.5 w-1/3" />
-      </div>
-      <div className="skeleton mt-4 h-11 w-full" />
-      <div className="skeleton mt-3 h-5 w-1/2" />
-      <div className="mt-auto flex items-end justify-between gap-3 pt-6">
-        <div className="skeleton h-9 w-24" />
-        <div className="skeleton h-9 w-28" />
-      </div>
-    </div>
   );
 }

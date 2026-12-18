@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
+import React from "react";
 import { RoleGuard } from "@/components/auth/role-guard";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
-
-export const metadata: Metadata = {
-  robots: { index: false, follow: false },
-};
 
 export default function OperatorDashboardLayout({
   children,
@@ -12,7 +8,7 @@ export default function OperatorDashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <RoleGuard allowed="operator">
+    <RoleGuard allowedRoles={["operator"]}>
       <DashboardShell role="operator">{children}</DashboardShell>
     </RoleGuard>
   );

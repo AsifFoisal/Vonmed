@@ -33,14 +33,14 @@ export default function GlobalError({
             <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
               The app couldn&apos;t start properly
             </h1>
-            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
               A critical error interrupted the page before it could load. Your
               account and bookings are safe. Please try again or reload — if
               the problem continues, come back in a few minutes or contact
               support@vonmed.com.
             </p>
             {error.digest ? (
-              <p className="mt-4 inline-block rounded-lg border border-border/80 bg-background px-3 py-1.5 font-mono text-[11px] text-muted-foreground">
+              <p className="mt-4 inline-block rounded-lg border border-border bg-background px-3 py-1.5 font-mono text-[11px] text-muted">
                 Reference: {error.digest}
               </p>
             ) : null}
@@ -48,12 +48,12 @@ export default function GlobalError({
               <button
                 type="button"
                 onClick={reset}
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm outline-none transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm outline-none transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Try again
               </button>
             </div>
-            <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-6 text-xs leading-relaxed text-muted">
               In a medical emergency call{" "}
               <a href="tel:999" className="font-bold text-foreground underline underline-offset-2">
                 999

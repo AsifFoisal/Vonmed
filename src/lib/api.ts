@@ -1,282 +1,175 @@
-import { MAX_UPLOAD_BYTES } from "@/lib/constants";
-import { getStoredToken } from "@/lib/session";
-import type { ApiFieldError } from "@/types/api";
+import { toast } from "sonner";
+import type {
+  ApiErrorEnvelope,
+  ApiFieldError,
+  ApiSuccessEnvelope,
+} from "@/types/vonmed";
 
-export const AUTH_EVENTS = {
-  unauthorized: "vonmed:unauthorized",
-  forbidden: "vonmed:forbidden",
-} as const;
+export const TOKEN_STORAGE_KEY = "vonmed_token";
+export const USER_STORAGE_KEY = "vonmed_user";
+export const TOKEN_COOKIE_NAME = "vonmed_token";
 
-export interface ApiFetchOptions extends Omit<RequestInit, "body"> {
-  body?: unknown;
-  /** Auth endpoints and the initial /auth/me probe handle their own errors. */
-  skipAuthHandling?: boolean;
+export function getApiBaseUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (configured && configured.length > 0) {
+    return configured.replace(/\/+$/, "");
+  }
+  return "/api";
 }
 
-export class ApiError extends Error {
+export class ApiClientError extends Error {
   status: number;
-  errors: ApiFieldError[];
-  /** True when the global auth/session layer already surfaced this error. */
-  handled: boolean;
+  errors?: ApiFieldError[];
 
-  constructor(message: string, status = 0, errors: ApiFieldError[] = []) {
+  constructor(message: string, status: number, errors?: ApiFieldError[]) {
     super(message);
-    this.name = "ApiError";
+    this.name = "ApiClientError";
     this.status = status;
     this.errors = errors;
-    this.handled = false;
   }
 }
 
-function apiBaseUrl(): string {
-  const base = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
-  if (!base) {
-    throw new ApiError(
-      "Vonmed API URL is not configured. Set NEXT_PUBLIC_API_URL and restart the app.",
-      0
-    );
-  }
-  return base;
+type UnauthorizedHandler = (reason: "expired" | "suspended", message: string) => void;
+let onUnauthorizedCallback: UnauthorizedHandler | null = null;
+
+export function registerUnauthorizedHandler(handler: UnauthorizedHandler | null) {
+  onUnauthorizedCallback = handler;
 }
 
-function statusFallbackMessage(status: number): string {
-  if (status === 400) return "Please check the submitted details and try again.";
-  if (status === 401) return "Your session has expired. Please sign in again.";
-  if (status === 403) return "You do not have permission to perform this action.";
-  if (status === 404) return "We couldn't find what you were looking for.";
-  if (status === 409) return "That action conflicts with an existing record.";
-  if (status === 429) return "Too many requests. Please wait a moment and try again.";
-  if (status >= 500) {
-    return "Vonmed's service is temporarily unavailable. Please try again shortly.";
-  }
-  return "Something went wrong. Please try again.";
+export function getStoredToken(): string | null {
+  if (typeof window === "undefined") return null;
+  const fromLs = window.localStorage.getItem(TOKEN_STORAGE_KEY);
+  if (fromLs) return fromLs;
+  const match = document.cookie.match(
+    new RegExp(`(?:^|; )${TOKEN_COOKIE_NAME}=([^;]*)`)
+  );
+  return match ? decodeURIComponent(match[1]) : null;
 }
 
-function normaliseFieldErrors(raw: unknown): ApiFieldError[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .filter(
-      (item): item is { path?: unknown; message?: unknown } =>
-        Boolean(item) && typeof item === "object"
-    )
-    .map((item) => ({
-      path: typeof item.path === "string" ? item.path : "",
-      message:
-        typeof item.message === "string" ? item.message : "Invalid value",
-    }))
-    .filter((item) => item.path || item.message);
-}
-
-function dispatchErrorSideEffects(error: ApiError): void {
+export function persistSessionTokens(token: string, userJson?: string) {
   if (typeof window === "undefined") return;
-  if (error.status === 401) {
-    error.handled = true;
-    window.dispatchEvent(
-      new CustomEvent(AUTH_EVENTS.unauthorized, {
-        detail: { message: error.message },
-      })
-    );
-  } else if (error.status === 403) {
-    error.handled = true;
-    window.dispatchEvent(
-      new CustomEvent(AUTH_EVENTS.forbidden, {
-        detail: { message: error.message, status: error.status },
-      })
-    );
+  window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+  if (userJson) {
+    window.localStorage.setItem(USER_STORAGE_KEY, userJson);
   }
+  const isHttps = window.location.protocol === "https:";
+  const secureFlag = isHttps ? "; Secure" : "";
+  document.cookie = `${TOKEN_COOKIE_NAME}=${encodeURIComponent(
+    token
+  )}; path=/; SameSite=Lax; max-age=${7 * 24 * 60 * 60}${secureFlag}`;
 }
 
-async function readErrorPayload(response: Response): Promise<{
-  message?: string;
-  errors?: ApiFieldError[];
-}> {
-  try {
-    const text = await response.text();
-    if (!text) return {};
-    const parsed = JSON.parse(text) as {
-      message?: unknown;
-      errors?: unknown;
-    };
-    return {
-      message: typeof parsed.message === "string" ? parsed.message : undefined,
-      errors: normaliseFieldErrors(parsed.errors),
-    };
-  } catch {
-    return {};
-  }
+export function clearSessionTokens() {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+  window.localStorage.removeItem(USER_STORAGE_KEY);
+  document.cookie = `${TOKEN_COOKIE_NAME}=; path=/; SameSite=Lax; max-age=0`;
 }
 
-function buildHeaders(options: ApiFetchOptions): Headers {
-  const headers = new Headers(options.headers);
-  headers.set("Accept", "application/json");
+interface RequestOptions extends Omit<RequestInit, "body"> {
+  body?: unknown;
+  skipAuthRedirect?: boolean;
+}
 
-  const isFormData =
-    typeof FormData !== "undefined" && options.body instanceof FormData;
-  const isBlob =
-    typeof Blob !== "undefined" && options.body instanceof Blob;
-
-  if (options.body !== undefined && !isFormData && !isBlob) {
-    if (!headers.has("Content-Type")) {
-      headers.set("Content-Type", "application/json");
-    }
-  }
+export async function apiFetch<T>(
+  endpoint: string,
+  options: RequestOptions = {}
+): Promise<T> {
+  const baseUrl = getApiBaseUrl();
+  const normalizedPath = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+  const url = `${baseUrl}${normalizedPath}`;
 
   const token = getStoredToken();
+  const isFormData =
+    typeof FormData !== "undefined" && options.body instanceof FormData;
+
+  const headers = new Headers(options.headers);
   if (token && !headers.has("Authorization")) {
     headers.set("Authorization", `Bearer ${token}`);
   }
-  return headers;
-}
-
-function buildBody(options: ApiFetchOptions): BodyInit | undefined {
-  if (options.body === undefined || options.body === null) return undefined;
-  if (typeof FormData !== "undefined" && options.body instanceof FormData) {
-    return options.body;
+  if (!isFormData && options.body !== undefined && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
   }
-  if (typeof Blob !== "undefined" && options.body instanceof Blob) {
-    return options.body;
-  }
-  if (typeof options.body === "string") return options.body;
-  return JSON.stringify(options.body);
-}
 
-async function rawRequest(
-  path: string,
-  options: ApiFetchOptions = {}
-): Promise<Response> {
-  const base = apiBaseUrl();
-  const url = `${base}${path.startsWith("/") ? path : `/${path}`}`;
-  const { body: _body, skipAuthHandling, headers: _headers, ...rest } = options;
-  void _body;
-  void _headers;
-
-  let response: Response;
+  let res: Response;
   try {
-    response = await fetch(url, {
-      ...rest,
-      method: options.method ?? (options.body !== undefined ? "POST" : "GET"),
-      headers: buildHeaders(options),
-      body: buildBody(options),
+    res = await fetch(url, {
+      ...options,
+      headers,
       cache: "no-store",
-      credentials: "omit",
+      body: isFormData
+        ? (options.body as FormData)
+        : options.body !== undefined
+        ? JSON.stringify(options.body)
+        : undefined,
     });
-  } catch (cause) {
-    if (cause instanceof DOMException && cause.name === "AbortError") {
-      throw new ApiError("The request was cancelled.", 0);
-    }
-    throw new ApiError(
-      "We couldn't reach the Vonmed service. Check your connection and try again.",
+  } catch {
+    throw new ApiClientError(
+      "Network connection issue. Please check your connection and try again.",
       0
     );
   }
 
-  if (!response.ok) {
-    const payload = await readErrorPayload(response);
-    const error = new ApiError(
-      payload.message || statusFallbackMessage(response.status),
-      response.status,
-      payload.errors ?? []
-    );
-    if (!skipAuthHandling) dispatchErrorSideEffects(error);
-    throw error;
-  }
+  const json = (await res.json().catch(() => null)) as
+    | ApiSuccessEnvelope<T>
+    | ApiErrorEnvelope
+    | null;
 
-  return response;
-}
+  if (!res.ok || !json || json.success === false) {
+    const errMsg =
+      (json && "message" in json && json.message) ||
+      `Request failed (${res.status})`;
+    const fieldErrors =
+      json && "errors" in json ? json.errors : undefined;
 
-function unwrapEnvelope<T>(payload: unknown): T {
-  if (payload && typeof payload === "object" && "success" in payload) {
-    const envelope = payload as { success?: boolean; data?: unknown; message?: unknown };
-    if (envelope.success === false) {
-      throw new ApiError(
-        typeof envelope.message === "string"
-          ? envelope.message
-          : "The request could not be completed.",
-        400
-      );
+    if (res.status === 401 && !options.skipAuthRedirect && token) {
+      clearSessionTokens();
+      if (onUnauthorizedCallback) {
+        onUnauthorizedCallback(
+          "expired",
+          "Your session expired. Please sign in again."
+        );
+      } else {
+        toast.error("Your session expired. Please sign in again.");
+      }
     }
-    return envelope.data as T;
-  }
-  return payload as T;
-}
 
-/** Typed JSON request against Vonmed API v1.0. */
-export async function apiFetch<T>(
-  path: string,
-  options: ApiFetchOptions = {}
-): Promise<T> {
-  const response = await rawRequest(path, options);
-  if (response.status === 204) return undefined as T;
+    if (res.status === 403) {
+      toast.error(errMsg);
+      if (errMsg.toLowerCase().includes("suspended") && onUnauthorizedCallback) {
+        onUnauthorizedCallback("suspended", errMsg);
+      }
+    }
 
-  const text = await response.text();
-  if (!text) return undefined as T;
-
-  let payload: unknown;
-  try {
-    payload = JSON.parse(text);
-  } catch {
-    throw new ApiError(
-      "Vonmed returned an unexpected response. Please try again.",
-      response.status
-    );
+    throw new ApiClientError(errMsg, res.status, fieldErrors);
   }
 
-  return unwrapEnvelope<T>(payload);
+  return json.data;
 }
 
-/** Authenticated binary download (invoice / prescription PDFs). */
-export async function apiFetchBlob(
-  path: string,
-  options: ApiFetchOptions = {}
-): Promise<Blob> {
-  const response = await rawRequest(path, {
-    ...options,
-    method: options.method ?? "GET",
-    headers: {
-      Accept: "application/pdf,application/octet-stream,*/*",
-      ...(options.headers ?? {}),
-    },
+export async function downloadPdfBlob(endpoint: string, filename: string) {
+  const baseUrl = getApiBaseUrl();
+  const normalizedPath = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+  const token = getStoredToken();
+
+  const res = await fetch(`${baseUrl}${normalizedPath}`, {
+    method: "GET",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    cache: "no-store",
   });
-  return response.blob();
-}
 
-export async function downloadFileFromApi(
-  path: string,
-  filename: string
-): Promise<void> {
-  const blob = await apiFetchBlob(path);
+  if (!res.ok) {
+    const err = await res.json().catch(() => null);
+    throw new Error(err?.message || "Failed to download PDF document.");
+  }
+
+  const blob = await res.blob();
   const objectUrl = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = objectUrl;
-  anchor.download = filename.replace(/[\\/:*?"<>|]+/g, "-");
-  anchor.rel = "noopener";
-  anchor.style.display = "none";
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  // Give the browser a moment to start the download before releasing memory.
-  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 4_000);
-}
-
-/** Upload a single image (multipart field `image`) and return its hosted URL. */
-export async function uploadImage(file: File): Promise<string> {
-  if (!file.type.startsWith("image/")) {
-    throw new ApiError(
-      "Please choose an image file (JPG, PNG, WebP or GIF).",
-      400
-    );
-  }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    throw new ApiError("Image must be 5 MB or smaller.", 400);
-  }
-  const formData = new FormData();
-  formData.append("image", file);
-  const data = await apiFetch<{ url: string }>("/uploads", {
-    method: "POST",
-    body: formData,
-  });
-  if (!data?.url) {
-    throw new ApiError("Upload succeeded but no image URL was returned.", 500);
-  }
-  return data.url;
+  const a = document.createElement("a");
+  a.href = objectUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(objectUrl);
 }

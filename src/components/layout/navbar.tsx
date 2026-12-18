@@ -1,24 +1,24 @@
 "use client";
 
-import * as React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  CalendarDays,
-  ChevronDown,
-  ClipboardCheck,
-  LayoutDashboard,
-  LogOut,
   Menu,
-  Settings,
-  Stethoscope,
+  X,
+  LayoutDashboard,
+  CalendarCheck,
+  UserCog,
+  LogOut,
+  ChevronDown,
+  Sparkles,
 } from "lucide-react";
-import { useAuth } from "@/components/auth-provider";
-import { Logo } from "@/components/brand/logo";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { UserAvatar } from "@/components/common/user-avatar";
-import { RoleBadge } from "@/components/common/status-badges";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { useAuth } from "@/providers/auth-provider";
+import { VonmedLogo } from "@/components/brand/vonmed-logo";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,322 +28,260 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import { dashboardPathForRole } from "@/lib/roles";
-import { cn } from "@/lib/utils";
-import type { Role } from "@/types/api";
+  cn,
+  getRoleAppointmentsPath,
+  getRoleDashboardPath,
+} from "@/lib/utils";
+import type { Role } from "@/types/vonmed";
 
 const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/doctors", label: "Find Specialists" },
-  { href: "/#departments", label: "Clinics & Departments" },
-  { href: "/#how-it-works", label: "How It Works" },
-  { href: "/ai-assistant", label: "AI Health Assistant" },
-] as const;
+  { label: "Home", href: "/" },
+  { label: "Find Specialists", href: "/doctors" },
+  { label: "Clinics & Departments", href: "/#departments" },
+  { label: "How It Works", href: "/#how-it-works" },
+  { label: "AI Health Assistant", href: "/ai-assistant", isAi: true },
+];
 
-const ROLE_SHORTCUT: Record<Role, { label: string; href: string; icon: typeof CalendarDays }> = {
-  user: { label: "My Appointments", href: "/dashboard/patient/appointments", icon: CalendarDays },
-  operator: { label: "Schedule Queue", href: "/dashboard/operator/schedule", icon: CalendarDays },
-  admin: { label: "Verification Queue", href: "/dashboard/admin/doctors", icon: ClipboardCheck },
-};
-
-function isLinkActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
-  if (href.startsWith("/#")) return false;
-  return pathname === href || pathname.startsWith(`${href}/`);
+function getRoleMeta(role: Role) {
+  switch (role) {
+    case "admin":
+      return {
+        label: "Admin",
+        className:
+          "border-violet-500/30 bg-violet-500/12 text-violet-700 dark:text-violet-300",
+      };
+    case "operator":
+      return {
+        label: "Doctor",
+        className:
+          "border-sky-500/30 bg-sky-500/12 text-sky-700 dark:text-sky-300",
+      };
+    case "user":
+    default:
+      return {
+        label: "Patient",
+        className:
+          "border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
+      };
+  }
 }
 
 export function Navbar() {
   const pathname = usePathname();
   const { user, loading, logout } = useAuth();
-  const [scrolled, setScrolled] = React.useState(false);
-  const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const dashboardHref = user ? dashboardPathForRole(user.role) : "/login";
-  const shortcut = user ? ROLE_SHORTCUT[user.role] : null;
-  const ShortcutIcon = shortcut?.icon;
+  // Mobile menu closes explicitly when links are clicked
 
-  const handleLogout = () => {
-    setMobileOpen(false);
-    logout();
-  };
+  const roleMeta = user ? getRoleMeta(user.role) : null;
+  const dashboardHref = getRoleDashboardPath(user?.role);
+  const roleQueue = getRoleAppointmentsPath(user?.role);
+  const initials =
+    user?.name
+      ?.split(" ")
+      .map((s) => s[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() || "VM";
 
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full border-b transition-[background-color,border-color,box-shadow] duration-300",
+        "sticky top-0 z-40 w-full transition-all duration-200",
         scrolled
-          ? "border-border/80 bg-background/85 shadow-[0_8px_30px_-20px_rgba(15,23,42,0.35)] backdrop-blur-xl"
-          : "border-transparent bg-background/70 backdrop-blur-md"
+          ? "border-b border-border bg-surface/85 backdrop-blur-md shadow-[0_4px_20px_rgba(15,23,42,0.04)]"
+          : "border-b border-transparent bg-background/80 backdrop-blur-sm"
       )}
     >
-      <div className="container-page flex h-16 items-center justify-between gap-3 lg:h-[72px]">
-        <Link
-          href="/"
-          className="shrink-0 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-          aria-label="Vonmed home"
-        >
-          <Logo markClassName="size-8 sm:size-9" wordmarkClassName="text-xl sm:text-[1.4rem]" />
-        </Link>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-3 min-w-0">
+          <VonmedLogo href="/" />
+        </div>
 
-        <nav aria-label="Primary" className="hidden items-center gap-0.5 xl:flex">
-          {NAV_LINKS.map((link) => {
-            const active = isLinkActive(pathname, link.href);
+        {/* Desktop Nav */}
+        <nav
+          aria-label="Main navigation"
+          className="hidden items-center gap-1 lg:flex"
+        >
+          {NAV_LINKS.map((item) => {
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : item.href.startsWith("/#")
+                ? false
+                : pathname.startsWith(item.href);
+
             return (
               <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
+                key={item.href}
+                href={item.href}
                 className={cn(
-                  "rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-                  active
-                    ? "bg-primary/[0.08] text-primary"
-                    : "text-muted-foreground hover:bg-accent/70 hover:text-foreground"
+                  "inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                  isActive
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted hover:bg-elevated/50 hover:text-foreground"
                 )}
               >
-                {link.label}
+                {item.isAi && <Sparkles className="h-3.5 w-3.5 text-coral" />}
+                {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <ThemeToggle className="size-9 rounded-lg sm:size-10" />
+        {/* Right Controls */}
+        <div className="flex items-center gap-2 shrink-0">
+          <ThemeToggle />
 
           {loading ? (
-            <span
-              className="skeleton inline-flex h-9 w-9 rounded-full sm:w-24"
-              aria-hidden="true"
-            />
-          ) : user ? (
+            <div className="h-9 w-24 animate-pulse rounded-xl bg-elevated/60" />
+          ) : user && roleMeta ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-1.5 text-left shadow-xs outline-none transition-colors hover:border-primary/40 hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-ring/60 sm:pr-2.5"
-                  aria-label={`Open account menu for ${user.name}`}
+                  aria-label="Account menu"
+                  className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface px-2 py-1.5 text-left transition-colors hover:bg-elevated/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
-                  <UserAvatar
-                    src={user.image}
-                    name={user.name}
-                    className="size-7 ring-0"
-                    textClassName="text-[10px]"
-                  />
-                  <span className="hidden max-w-[7.5rem] truncate text-sm font-semibold text-foreground sm:inline">
-                    {user.name}
+                  <Avatar className="h-7 w-7">
+                    <AvatarImage src={user.image} alt={user.name} />
+                    <AvatarFallback>{initials}</AvatarFallback>
+                  </Avatar>
+                  <span className="hidden max-w-[110px] truncate text-sm font-medium text-foreground sm:inline">
+                    {user.name.split(" ")[0]}
                   </span>
-                  <RoleBadge role={user.role} className="hidden md:inline-flex" />
-                  <ChevronDown className="hidden size-3.5 text-muted-foreground sm:block" aria-hidden="true" />
+                  <Badge
+                    className={cn(
+                      "hidden px-2 py-0 text-[11px] sm:inline-flex",
+                      roleMeta.className
+                    )}
+                  >
+                    {roleMeta.label}
+                  </Badge>
+                  <ChevronDown className="h-3.5 w-3.5 text-muted" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-72 p-2">
-                <DropdownMenuLabel className="flex items-center gap-3 px-2 py-2 normal-case tracking-normal">
-                  <UserAvatar src={user.image} name={user.name} className="size-10" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-foreground">{user.name}</span>
-                    <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">
-                      {user.email}
-                    </span>
-                  </span>
+              <DropdownMenuContent align="end" className="w-60">
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {user.name}
+                      </p>
+                      <Badge className={cn("text-[10px]", roleMeta.className)}>
+                        {roleMeta.label}
+                      </Badge>
+                    </div>
+                    <p className="truncate text-xs text-muted">{user.email}</p>
+                  </div>
                 </DropdownMenuLabel>
-                <div className="px-2 pb-2">
-                  <RoleBadge role={user.role} />
-                </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link href={dashboardHref}>
-                    <LayoutDashboard aria-hidden="true" />
+                    <LayoutDashboard className="h-4 w-4 text-primary" />
                     Dashboard
                   </Link>
                 </DropdownMenuItem>
-                {shortcut ? (
-                  <DropdownMenuItem asChild>
-                    <Link href={shortcut.href}>
-                      {ShortcutIcon ? <ShortcutIcon aria-hidden="true" /> : null}
-                      {shortcut.label}
-                    </Link>
-                  </DropdownMenuItem>
-                ) : null}
+                <DropdownMenuItem asChild>
+                  <Link href={roleQueue.href}>
+                    <CalendarCheck className="h-4 w-4 text-primary" />
+                    {roleQueue.label}
+                  </Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/profile">
-                    <Settings aria-hidden="true" />
+                    <UserCog className="h-4 w-4 text-primary" />
                     Profile Settings
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onSelect={(event) => {
-                    event.preventDefault();
-                    logout();
-                  }}
-                  className="text-danger focus:bg-danger/10 focus:text-danger [&_svg]:text-danger"
+                  onSelect={() => logout()}
+                  className="text-danger focus:bg-danger/10 focus:text-danger"
                 >
-                  <LogOut aria-hidden="true" />
+                  <LogOut className="h-4 w-4" />
                   Logout
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <>
-              <Link
-                href="/login"
-                className={cn(
-                  buttonVariants({ variant: "ghost", size: "sm" }),
-                  "hidden text-muted-foreground hover:text-foreground sm:inline-flex"
-                )}
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                className={cn(buttonVariants({ size: "sm" }), "px-3 sm:px-4")}
-              >
-                Register
-              </Link>
-            </>
+            <div className="hidden items-center gap-2 sm:flex">
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/login">Login</Link>
+              </Button>
+              <Button size="sm" asChild>
+                <Link href="/register">Register</Link>
+              </Button>
+            </div>
           )}
 
+          {/* Mobile Drawer Trigger */}
           <Button
+            type="button"
             variant="ghost"
             size="icon"
-            className="size-9 rounded-lg xl:hidden"
-            aria-label="Open navigation menu"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen(true)}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="h-9 w-9 rounded-xl border border-border/70 lg:hidden"
           >
-            <Menu className="size-5" aria-hidden="true" />
+            {mobileOpen ? (
+              <X className="h-4 w-4" />
+            ) : (
+              <Menu className="h-4 w-4" />
+            )}
           </Button>
         </div>
       </div>
 
-      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="right" className="w-[min(22rem,90vw)] p-0" aria-describedby={undefined}>
-          <SheetHeader className="border-b border-border p-5">
-            <SheetTitle className="sr-only">Vonmed navigation</SheetTitle>
-            <SheetDescription className="sr-only">
-              Browse Vonmed pages and access your account.
-            </SheetDescription>
-            <Link
-              href="/"
-              onClick={() => setMobileOpen(false)}
-              className="w-fit rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-              aria-label="Vonmed home"
-            >
-              <Logo />
-            </Link>
-          </SheetHeader>
-
-          <div className="flex-1 overflow-y-auto px-3 py-4 thin-scrollbar">
-            <nav aria-label="Mobile primary" className="flex flex-col gap-1">
-              {NAV_LINKS.map((link) => {
-                const active = isLinkActive(pathname, link.href);
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "rounded-xl px-3.5 py-3 text-[15px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-                      active
-                        ? "bg-primary/[0.08] text-primary"
-                        : "text-foreground hover:bg-accent"
-                    )}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            <div className="mt-5 border-t border-border pt-5">
-              {user ? (
-                <div className="space-y-1.5">
-                  <div className="mb-3 flex items-center gap-3 rounded-xl bg-muted/60 p-3">
-                    <UserAvatar src={user.image} name={user.name} className="size-10" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-foreground">{user.name}</span>
-                      <span className="mt-0.5 block"><RoleBadge role={user.role} /></span>
-                    </span>
-                  </div>
-                  <Link
-                    href={dashboardHref}
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-                  >
-                    <LayoutDashboard className="size-4 text-muted-foreground" aria-hidden="true" />
-                    Dashboard
-                  </Link>
-                  {shortcut ? (
-                    <Link
-                      href={shortcut.href}
-                      onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-                    >
-                      {ShortcutIcon ? (
-                        <ShortcutIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-                      ) : null}
-                      {shortcut.label}
-                    </Link>
-                  ) : null}
-                  <Link
-                    href="/profile"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-                  >
-                    <Settings className="size-4 text-muted-foreground" aria-hidden="true" />
-                    Profile Settings
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-danger transition-colors hover:bg-danger/10"
-                  >
-                    <LogOut className="size-4" aria-hidden="true" />
-                    Logout
-                  </button>
-                </div>
-              ) : (
-                <div className="grid gap-2.5">
-                  <Link
-                    href="/login"
-                    onClick={() => setMobileOpen(false)}
-                    className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full")}
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    href="/register"
-                    onClick={() => setMobileOpen(false)}
-                    className={cn(buttonVariants({ size: "lg" }), "w-full")}
-                  >
-                    Register
-                  </Link>
-                  <Link
-                    href="/register?role=operator"
-                    onClick={() => setMobileOpen(false)}
-                    className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/[0.07]"
-                  >
-                    <Stethoscope className="size-4" aria-hidden="true" />
-                    Join as a specialist
-                  </Link>
-                </div>
-              )}
+      {/* Mobile Menu Slide-down */}
+      {mobileOpen && (
+        <div className="border-t border-border bg-surface px-4 pb-5 pt-3 shadow-lg lg:hidden">
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+            {NAV_LINKS.map((item) => {
+              const isActive =
+                item.href === "/"
+                  ? pathname === "/"
+                  : !item.href.startsWith("/#") &&
+                    pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    "flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
+                    isActive
+                      ? "bg-primary/10 text-primary"
+                      : "text-foreground hover:bg-elevated/50"
+                  )}
+                >
+                  {item.isAi && <Sparkles className="h-4 w-4 text-coral" />}
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+          {!user && (
+            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4">
+              <Button variant="outline" asChild>
+                <Link href="/login">Login</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/register">Register</Link>
+              </Button>
             </div>
-          </div>
-        </SheetContent>
-      </Sheet>
+          )}
+        </div>
+      )}
     </header>
   );
 }

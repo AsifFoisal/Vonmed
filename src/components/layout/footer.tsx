@@ -1,211 +1,226 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone, Siren } from "lucide-react";
-import { Logo } from "@/components/brand/logo";
-import { SUPPORT } from "@/lib/constants";
-
-const QUICK_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/doctors", label: "Find Specialists" },
-  { href: "/ai-assistant", label: "AI Assistant" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-];
-
-const PATIENT_LINKS = [
-  { href: "/dashboard/patient/appointments", label: "My Appointments" },
-  { href: "/dashboard/patient/saved", label: "Saved Specialists" },
-  { href: "/dashboard/patient/payments", label: "Payment History" },
-];
-
-const DOCTOR_LINKS = [
-  { href: "/register?role=operator", label: "Join as Specialist" },
-  { href: "/dashboard/operator", label: "Operator Dashboard" },
-];
-
-function XLogo({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true" focusable="false">
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z" />
-    </svg>
-  );
-}
-
-function FacebookLogo({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true" focusable="false">
-      <path d="M13.5 21v-7.5h2.52l.38-2.93H13.5V8.7c0-.85.24-1.43 1.45-1.43h1.56V4.65c-.27-.04-1.2-.12-2.28-.12-2.26 0-3.8 1.38-3.8 3.91v2.13H8v2.93h2.43V21h3.07Z" />
-    </svg>
-  );
-}
-
-function LinkedInLogo({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true" focusable="false">
-      <path d="M6.94 8.5H3.56V20.4h3.38V8.5ZM5.25 3.6a1.96 1.96 0 1 0 0 3.92 1.96 1.96 0 0 0 0-3.92ZM20.44 13.55c0-3.2-1.71-4.69-3.99-4.69-1.84 0-2.66 1.01-3.12 1.72V8.5H9.95c.04.95 0 11.9 0 11.9h3.38v-6.65c0-.36.03-.71.13-.97.29-.71.94-1.45 2.04-1.45 1.44 0 2.02 1.1 2.02 2.7v6.37h3.38l-.46-6.85Z" />
-    </svg>
-  );
-}
-
-const linkClass =
-  "inline-flex w-fit items-center rounded-md text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
+import { Phone, Mail, ShieldAlert } from "lucide-react";
+import { VonmedLogo } from "@/components/brand/vonmed-logo";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-surface">
-      <div className="container-page py-14 lg:py-16">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_0.8fr_0.9fr_0.9fr_1.1fr] lg:gap-8">
-          <div className="max-w-sm">
-            <Link
-              href="/"
-              className="inline-flex rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-              aria-label="Vonmed home"
-            >
-              <Logo />
-            </Link>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              Next-generation telehealth for Bangladesh — connecting patients with
-              BMDC-verified specialists for online and in-clinic consultations, with
-              secure payments and digital prescriptions.
+    <footer className="border-t border-border bg-surface text-foreground">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+          {/* Brand + Mission + Disclaimer */}
+          <div className="space-y-4">
+            <VonmedLogo href="/" />
+            <p className="text-sm leading-relaxed text-muted">
+              Connecting patients across Bangladesh with BMDC-verified specialist
+              consultants through transparent scheduling and digital records.
             </p>
-
-            <div className="mt-5 flex items-start gap-3 rounded-2xl border border-amber-500/25 bg-amber-500/[0.07] p-3.5 text-sm leading-relaxed text-amber-900 dark:text-amber-200">
-              <Siren className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <p>
+            <div className="flex items-start gap-2.5 rounded-xl border border-danger/25 bg-danger/5 p-3 text-xs leading-relaxed text-foreground">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
+              <span>
                 Vonmed is not a medical provider. In a medical emergency call{" "}
-                <a href="tel:999" className="font-bold underline underline-offset-2">
-                  999
-                </a>{" "}
+                <strong className="font-semibold text-danger">999</strong>{" "}
                 immediately.
+              </span>
+            </div>
+          </div>
+
+          {/* Quick Links */}
+          <div>
+            <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-foreground">
+              Platform
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-muted">
+              <li>
+                <Link href="/" className="transition-colors hover:text-primary">
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/doctors"
+                  className="transition-colors hover:text-primary"
+                >
+                  Find Specialists
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/ai-assistant"
+                  className="transition-colors hover:text-primary"
+                >
+                  AI Health Assistant
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/about"
+                  className="transition-colors hover:text-primary"
+                >
+                  About Vonmed
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/contact"
+                  className="transition-colors hover:text-primary"
+                >
+                  Contact & Support
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* For Patients & Doctors */}
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-1">
+            <div>
+              <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-foreground">
+                For Patients
+              </h3>
+              <ul className="mt-3 space-y-2 text-sm text-muted">
+                <li>
+                  <Link
+                    href="/dashboard/patient/appointments"
+                    className="transition-colors hover:text-primary"
+                  >
+                    My Appointments
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/dashboard/patient/saved"
+                    className="transition-colors hover:text-primary"
+                  >
+                    Saved Specialists
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/dashboard/patient/payments"
+                    className="transition-colors hover:text-primary"
+                  >
+                    Payment History
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-foreground">
+                For Doctors
+              </h3>
+              <ul className="mt-3 space-y-2 text-sm text-muted">
+                <li>
+                  <Link
+                    href="/register"
+                    className="transition-colors hover:text-primary"
+                  >
+                    Join as Specialist
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/dashboard/operator"
+                    className="transition-colors hover:text-primary"
+                  >
+                    Operator Dashboard
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Support & Social */}
+          <div className="space-y-4">
+            <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-foreground">
+              Care Helpline
+            </h3>
+            <div className="space-y-2.5 text-sm text-muted">
+              <a
+                href="tel:+8809612345678"
+                className="flex items-center gap-2 transition-colors hover:text-primary"
+              >
+                <Phone className="h-4 w-4 text-primary" />
+                +880 9612 345678 (9am–9pm)
+              </a>
+              <a
+                href="mailto:support@vonmed.com"
+                className="flex items-center gap-2 transition-colors hover:text-primary"
+              >
+                <Mail className="h-4 w-4 text-primary" />
+                support@vonmed.com
+              </a>
+              <p className="text-xs text-muted">
+                National Health Line: <strong className="text-foreground">16263</strong>{" "}
+                • Emergency: <strong className="text-danger">999</strong>
               </p>
             </div>
 
-            <div className="mt-5 flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 pt-2">
               <a
                 href="https://x.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="X (Twitter)"
-                title="X (Twitter)"
-                className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                aria-label="Vonmed on X"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:border-primary hover:text-primary"
               >
-                <XLogo className="size-[15px]" />
+                {/* Modern X logo inline SVG */}
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
               </a>
               <a
-                href="https://www.facebook.com"
+                href="https://facebook.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Facebook"
-                title="Facebook"
-                className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                aria-label="Vonmed on Facebook"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:border-primary hover:text-primary"
               >
-                <FacebookLogo className="size-[17px]" />
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.7V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.2V11H8v3h2.4v8h3.1z" />
+                </svg>
               </a>
               <a
-                href="https://www.linkedin.com"
+                href="https://linkedin.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                title="LinkedIn"
-                className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                aria-label="Vonmed on LinkedIn"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:border-primary hover:text-primary"
               >
-                <LinkedInLogo className="size-[16px]" />
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.21 16.29 8.21C14.48 8.21 13.67 9.2 13.22 9.91V8.5H9.85C9.9 9.48 9.85 19.5 9.85 19.5H13.22V13.36C13.22 13.02 13.25 12.69 13.35 12.45C13.62 11.78 14.23 11.09 15.27 11.09C16.61 11.09 17.16 12.11 17.16 13.61V19.5H20.44V13.02Z" />
+                </svg>
               </a>
             </div>
           </div>
-
-          <div>
-            <h3 className="font-display text-sm font-bold uppercase tracking-[0.14em] text-foreground">
-              Quick Links
-            </h3>
-            <ul className="mt-4 flex flex-col gap-2.5">
-              {QUICK_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className={linkClass}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-display text-sm font-bold uppercase tracking-[0.14em] text-foreground">
-              For Patients
-            </h3>
-            <ul className="mt-4 flex flex-col gap-2.5">
-              {PATIENT_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className={linkClass}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-display text-sm font-bold uppercase tracking-[0.14em] text-foreground">
-              For Doctors
-            </h3>
-            <ul className="mt-4 flex flex-col gap-2.5">
-              {DOCTOR_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className={linkClass}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-display text-sm font-bold uppercase tracking-[0.14em] text-foreground">
-              Get in Touch
-            </h3>
-            <ul className="mt-4 flex flex-col gap-3.5 text-sm">
-              <li>
-                <a href={SUPPORT.hotlineHref} className="group flex items-start gap-2.5">
-                  <Phone className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span>
-                    <span className="block font-semibold text-foreground transition-colors group-hover:text-primary">
-                      {SUPPORT.hotline}
-                    </span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">
-                      Hotline · 9:00 AM – 9:00 PM
-                    </span>
-                  </span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`mailto:${SUPPORT.email}`}
-                  className="flex items-center gap-2.5 text-muted-foreground transition-colors hover:text-primary"
-                >
-                  <Mail className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                  {SUPPORT.email}
-                </a>
-              </li>
-              <li className="flex items-start gap-2.5 text-muted-foreground">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>
-                  Gulshan Avenue, Gulshan 2,
-                  <br />
-                  Dhaka 1212, Bangladesh
-                </span>
-              </li>
-            </ul>
-          </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-xs text-muted sm:flex-row">
           <p>© 2026 Vonmed. All rights reserved.</p>
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>Health line 16263</span>
-            <span aria-hidden="true">·</span>
-            <span>Emergency 999</span>
-            <span aria-hidden="true">·</span>
-            <span>Made for better care in Bangladesh</span>
-          </p>
+          <div className="flex items-center gap-6">
+            <Link href="/about" className="hover:text-primary">
+              Clinical Standards
+            </Link>
+            <Link href="/contact" className="hover:text-primary">
+              Help Center
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
