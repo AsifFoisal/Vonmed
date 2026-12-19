@@ -792,16 +792,33 @@ export function HomeClient() {
                   <blockquote className="mt-4 font-display text-lg leading-relaxed text-white sm:text-xl">
                     &ldquo;{activeTestimonial.quote}&rdquo;
                   </blockquote>
-                  <div className="mt-6 flex items-center justify-between border-t border-white/15 pt-4">
-                    <div>
-                      <p className="font-semibold text-white">
-                        {activeTestimonial.patientName}
-                      </p>
-                      <p className="text-xs text-white/75">
-                        {activeTestimonial.location}
-                      </p>
+                  <div className="mt-6 flex items-center justify-between gap-4 border-t border-white/15 pt-4">
+                    <div className="flex min-w-0 items-center gap-3">
+                      {activeTestimonial.image ? (
+                        <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-white/30 bg-white/10">
+                          <Image
+                            src={activeTestimonial.image}
+                            alt={activeTestimonial.patientName}
+                            fill
+                            sizes="44px"
+                            className="object-cover"
+                          />
+                        </span>
+                      ) : (
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-sm font-semibold text-white">
+                          {activeTestimonial.patientName.slice(0, 2).toUpperCase()}
+                        </span>
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-white">
+                          {activeTestimonial.patientName}
+                        </p>
+                        <p className="truncate text-xs text-white/75">
+                          {activeTestimonial.location}
+                        </p>
+                      </div>
                     </div>
-                    <span className="rounded-full bg-white/10 px-3 py-1 text-xs text-accent">
+                    <span className="shrink-0 rounded-full bg-white/10 px-3 py-1 text-xs text-accent">
                       Verified Patient
                     </span>
                   </div>
