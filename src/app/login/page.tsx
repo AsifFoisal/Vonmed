@@ -1,31 +1,47 @@
 "use client";
 
-import React, { Suspense, useCallback, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import {
-  Eye,
-  EyeOff,
-  Loader2,
-  ShieldCheck,
-  CalendarCheck,
-  FileText,
-  AlertCircle,
-} from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/providers/auth-provider";
 import { ApiClientError } from "@/lib/api";
-import { VonmedLogo } from "@/components/brand/vonmed-logo";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { GoogleSignInButton } from "@/components/auth/google-signin-button";
+import {
+  authDividerClass,
+  authDividerLineClass,
+  authErrorClass,
+  authHeadingClass,
+  authInputClass,
+  authLabelClass,
+  authLinkClass,
+  authMutedTextClass,
+  authPrimaryButtonClass,
+  authRequiredMarkClass,
+  authSubheadingClass,
+} from "@/components/auth/auth-ui";
 import { getRoleDashboardPath } from "@/lib/utils";
 import type { AuthUser } from "@/types/vonmed";
+
+const REMEMBERED_EMAIL_KEY = "vonmed:remembered-email";
+
+const subscribeToStorage = () => () => {};
+
+function getRememberedEmail(): string {
+  return window.localStorage.getItem(REMEMBERED_EMAIL_KEY) ?? "";
+}
+
+function getRememberedEmailOnServer(): string {
+  return "";
+}
 
 const loginSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address"),
@@ -51,8 +67,18 @@ function LoginFormInner() {
   const searchParams = useSearchParams();
   const { login, googleLogin } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberOverride, setRememberOverride] = useState<boolean | null>(
+    null
+  );
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const rememberedEmail = React.useSyncExternalStore(
+    subscribeToStorage,
+    getRememberedEmail,
+    getRememberedEmailOnServer
+  );
+  const remember = rememberOverride ?? Boolean(rememberedEmail);
 
   const callbackUrl = searchParams.get("callbackUrl");
 
@@ -64,6 +90,12 @@ function LoginFormInner() {
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   });
+
+  useEffect(() => {
+    if (rememberedEmail) {
+      setValue("email", rememberedEmail, { shouldValidate: false });
+    }
+  }, [rememberedEmail, setValue]);
 
   const completeRedirect = useCallback(
     (signedInUser: AuthUser) => {
@@ -82,6 +114,11 @@ function LoginFormInner() {
     setServerError(null);
     setSubmitting(true);
     try {
+      if (remember) {
+        window.localStorage.setItem(REMEMBERED_EMAIL_KEY, vals.email.trim());
+      } else {
+        window.localStorage.removeItem(REMEMBERED_EMAIL_KEY);
+      }
       const u = await login(vals.email, vals.password);
       completeRedirect(u);
     } catch (err) {
@@ -122,191 +159,159 @@ function LoginFormInner() {
   };
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-12">
-      {/* Left Brand Panel */}
-      <aside className="hidden flex-col justify-between bg-gradient-to-br from-[#0A2A66] via-[#0B4FD6] to-[#0066FF] p-12 text-white lg:col-span-5 lg:flex">
-        <div className="flex items-center justify-between">
-          <Link href="/" className="font-display text-2xl font-bold tracking-tight">
-            Von<span className="text-accent">med</span>
+    <AuthShell mode="login" contentClassName="max-w-[400px]">
+      <div className="text-center">
+        <h1 className={authHeadingClass}>Welcome back!</h1>
+        <p className={authSubheadingClass}>Sign in to your Vonmed account.</p>
+      </div>
+
+      {serverError && (
+        <div className={`mt-6 ${authErrorClass}`} role="alert">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{serverError}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-4">
+        <div>
+          <Label htmlFor="login-email" className={authLabelClass}>
+            Email <span className={authRequiredMarkClass}>*</span>
+          </Label>
+          <Input
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="you@example.com"
+            className={authInputClass}
+            {...register("email")}
+          />
+          {errors.email && (
+            <p className="mt-1.5 text-xs text-danger">{errors.email.message}</p>
+          )}
+        </div>
+
+        <div>
+          <Label htmlFor="login-password" className={authLabelClass}>
+            Password <span className={authRequiredMarkClass}>*</span>
+          </Label>
+          <div className="relative">
+            <Input
+              id="login-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              className={`${authInputClass} pr-11`}
+              {...register("password")}
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword((p) => !p)}
+              className="absolute right-3 top-1/2 mt-1 -translate-y-1/2 cursor-pointer rounded p-1 text-[#8b93a0] transition-colors hover:text-[#343b45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/30 dark:text-[#7c8aa0] dark:hover:text-white"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+          {errors.password && (
+            <p className="mt-1.5 text-xs text-danger">
+              {errors.password.message}
+            </p>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between gap-3 pt-0.5">
+          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#5d6673] dark:text-[#9aa8c2]">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(event) => setRememberOverride(event.target.checked)}
+              className="h-4 w-4 cursor-pointer rounded-[4px] border-[#c5ccd6] accent-[#2563eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/30 dark:border-white/20"
+            />
+            Remember me
+          </label>
+          <Link href="/contact" className={`text-[13px] ${authLinkClass}`}>
+            Need help?
           </Link>
         </div>
 
-        <div className="space-y-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-            Bangladesh Specialist Network
-          </p>
-          <h1 className="font-display text-4xl font-bold leading-tight">
-            Your medical appointments, prescriptions, and specialist care in one
-            place.
-          </h1>
-          <ul className="space-y-4 pt-2 text-sm text-white/85">
-            <li className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <span>BMDC-verified consultants across 6+ specialties</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <CalendarCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <span>Instant online & clinic slot confirmations</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <FileText className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <span>Downloadable PDF receipts and digital prescriptions</span>
-            </li>
-          </ul>
-        </div>
+        <Button
+          type="submit"
+          size="lg"
+          className={authPrimaryButtonClass}
+          disabled={submitting}
+        >
+          {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+          Sign in
+        </Button>
+      </form>
 
-        <p className="text-xs text-white/65">
-          © 2026 Vonmed Healthcare Platform • Emergency: 999
+      <div className={`my-5 ${authDividerClass}`}>
+        <div className={authDividerLineClass} />
+        <span>Or continue with</span>
+        <div className={authDividerLineClass} />
+      </div>
+
+      <GoogleSignInButton
+        onCredential={handleGoogleCredential}
+        disabled={submitting}
+      />
+
+      <p className={`mt-5 text-center ${authMutedTextClass}`}>
+        New to Vonmed?{" "}
+        <Link href="/register" className={authLinkClass}>
+          Create an account
+        </Link>
+      </p>
+
+      <div className="mt-6 border-t border-black/[0.06] pt-4 text-center dark:border-white/[0.08]">
+        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#9aa1ac] dark:text-[#66768f]">
+          Demo access
         </p>
-      </aside>
-
-      {/* Right Login Card */}
-      <main className="flex flex-col justify-between bg-background px-4 py-8 sm:px-8 lg:col-span-7">
-        <div className="flex items-center justify-between">
-          <div className="lg:hidden">
-            <VonmedLogo href="/" />
-          </div>
-          <div className="ml-auto flex items-center gap-3">
-            <ThemeToggle />
-          </div>
+        <div className="mt-2 flex items-center justify-center gap-3 text-[12px] text-[#6b7280] dark:text-[#9aa8c2]">
+          <button
+            type="button"
+            onClick={() => fillDemo("patient@vonmed.com", "Patient@1234")}
+            className="cursor-pointer underline-offset-4 transition-colors hover:text-[#2563eb] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/30 dark:hover:text-[#7db4ff]"
+          >
+            Patient
+          </button>
+          <span className="text-[#c3c9d2] dark:text-[#3b4a60]">•</span>
+          <button
+            type="button"
+            onClick={() => fillDemo("operator@vonmed.com", "Doctor@1234")}
+            className="cursor-pointer underline-offset-4 transition-colors hover:text-[#2563eb] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/30 dark:hover:text-[#7db4ff]"
+          >
+            Doctor
+          </button>
+          <span className="text-[#c3c9d2] dark:text-[#3b4a60]">•</span>
+          <button
+            type="button"
+            onClick={() => fillDemo("admin@vonmed.com", "Admin@1234")}
+            className="cursor-pointer underline-offset-4 transition-colors hover:text-[#2563eb] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/30 dark:hover:text-[#7db4ff]"
+          >
+            Admin
+          </button>
         </div>
-
-        <div className="mx-auto my-auto w-full max-w-md py-8">
-          <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-sm">
-            <h2 className="font-display text-2xl font-bold text-foreground">
-              Sign in to Vonmed
-            </h2>
-            <p className="mt-1.5 text-sm text-muted">
-              Access your patient bookings, doctor queue, or admin console.
-            </p>
-
-            {serverError && (
-              <div className="mt-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 p-3 text-xs text-danger">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{serverError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
-              <div>
-                <Label htmlFor="login-email">Email Address</Label>
-                <Input
-                  id="login-email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@domain.com"
-                  className="mt-1.5"
-                  {...register("email")}
-                />
-                {errors.email && (
-                  <p className="mt-1 text-xs text-danger">
-                    {errors.email.message}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <Label htmlFor="login-password">Password</Label>
-                <div className="relative mt-1.5">
-                  <Input
-                    id="login-password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="current-password"
-                    placeholder="Enter your password"
-                    className="pr-10"
-                    {...register("password")}
-                  />
-                  <button
-                    type="button"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    onClick={() => setShowPassword((p) => !p)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-muted hover:text-foreground"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-                {errors.password && (
-                  <p className="mt-1 text-xs text-danger">
-                    {errors.password.message}
-                  </p>
-                )}
-              </div>
-
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full"
-                disabled={submitting}
-              >
-                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                Sign In
-              </Button>
-            </form>
-
-            <div className="my-5 flex items-center gap-3 text-xs text-muted">
-              <div className="h-px flex-1 bg-border" />
-              <span>OR</span>
-              <div className="h-px flex-1 bg-border" />
-            </div>
-
-            <GoogleSignInButton
-              onCredential={handleGoogleCredential}
-              disabled={submitting}
-            />
-
-            {/* Quick Demo Fill Helpers */}
-            <div className="mt-5 rounded-xl border border-border bg-background/80 p-3">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
-                Quick Demo Credentials
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => fillDemo("patient@vonmed.com", "Patient@1234")}
-                  className="cursor-pointer rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium hover:border-primary hover:text-primary"
-                >
-                  Patient
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fillDemo("operator@vonmed.com", "Doctor@1234")}
-                  className="cursor-pointer rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium hover:border-primary hover:text-primary"
-                >
-                  Doctor-Operator
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fillDemo("admin@vonmed.com", "Admin@1234")}
-                  className="cursor-pointer rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium hover:border-primary hover:text-primary"
-                >
-                  Admin
-                </button>
-              </div>
-            </div>
-
-            <p className="mt-6 text-center text-sm text-muted">
-              New to Vonmed?{" "}
-              <Link
-                href="/register"
-                className="font-semibold text-primary hover:underline"
-              >
-                Create an account
-              </Link>
-            </p>
-          </div>
-        </div>
-      </main>
-    </div>
+      </div>
+    </AuthShell>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+    <Suspense
+      fallback={
+        <AuthShell mode="login" contentClassName="max-w-[400px]">
+          <div className="h-[520px]" />
+        </AuthShell>
+      }
+    >
       <LoginFormInner />
     </Suspense>
   );

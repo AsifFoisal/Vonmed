@@ -9,26 +9,34 @@ import { z } from "zod";
 import {
   User as UserIcon,
   Stethoscope,
-  CheckCircle2,
-  Circle,
+  Check,
   Loader2,
   Eye,
   EyeOff,
-  ShieldCheck,
-  CalendarCheck,
-  Sparkles,
   AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/providers/auth-provider";
 import { ApiClientError } from "@/lib/api";
-import { VonmedLogo } from "@/components/brand/vonmed-logo";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { GoogleSignInButton } from "@/components/auth/google-signin-button";
+import {
+  authDividerClass,
+  authDividerLineClass,
+  authErrorClass,
+  authHeadingClass,
+  authInputClass,
+  authLabelClass,
+  authLinkClass,
+  authMutedTextClass,
+  authPrimaryButtonClass,
+  authRequiredMarkClass,
+  authSubheadingClass,
+} from "@/components/auth/auth-ui";
 import { cn, getRoleDashboardPath } from "@/lib/utils";
 
 const registerSchema = z
@@ -59,7 +67,11 @@ const registerSchema = z
       .trim()
       .optional()
       .refine(
-        (v) => !v || v.startsWith("http://") || v.startsWith("https://") || v.startsWith("/"),
+        (v) =>
+          !v ||
+          v.startsWith("http://") ||
+          v.startsWith("https://") ||
+          v.startsWith("/"),
         "Enter a valid image URL starting with https:// or /"
       ),
   })
@@ -69,6 +81,19 @@ const registerSchema = z
   });
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
+
+const ROLE_OPTIONS = [
+  {
+    value: "user" as const,
+    label: "Patient",
+    icon: UserIcon,
+  },
+  {
+    value: "operator" as const,
+    label: "Doctor",
+    icon: Stethoscope,
+  },
+];
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -98,9 +123,9 @@ export default function RegisterPage() {
   const nameValue = useWatch({ control, name: "name" }) || "";
 
   const rules = [
-    { label: "Minimum 6 characters", ok: passwordValue.length >= 6 },
-    { label: "At least one uppercase letter (A–Z)", ok: /[A-Z]/.test(passwordValue) },
-    { label: "At least one lowercase letter (a–z)", ok: /[a-z]/.test(passwordValue) },
+    { label: "6+ characters", ok: passwordValue.length >= 6 },
+    { label: "One uppercase", ok: /[A-Z]/.test(passwordValue) },
+    { label: "One lowercase", ok: /[a-z]/.test(passwordValue) },
   ];
 
   const onSubmit = async (vals: RegisterFormValues) => {
@@ -162,290 +187,233 @@ export default function RegisterPage() {
   );
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-12">
-      {/* Left Brand Panel */}
-      <aside className="hidden flex-col justify-between bg-gradient-to-br from-[#0A2A66] via-[#0B4FD6] to-[#0066FF] p-12 text-white lg:col-span-5 lg:flex">
-        <Link href="/" className="font-display text-2xl font-bold tracking-tight">
-          Von<span className="text-accent">med</span>
-        </Link>
-
-        <div className="space-y-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-            Join Vonmed Today
-          </p>
-          <h1 className="font-display text-4xl font-bold leading-tight">
-            Built for both patients seeking clarity and specialists managing
-            modern clinics.
-          </h1>
-          <ul className="space-y-4 pt-2 text-sm text-white/85">
-            <li className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <span>Strict role protection and verified clinical onboarding</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <CalendarCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <span>Real-time slot collision protection across all bookings</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <span>AI symptom guidance mapped directly to active doctors</span>
-            </li>
-          </ul>
-        </div>
-
-        <p className="text-xs text-white/65">
-          © 2026 Vonmed Healthcare Platform
+    <AuthShell mode="register" contentClassName="max-w-[440px]">
+      <div className="text-center">
+        <h1 className={authHeadingClass}>Create your account</h1>
+        <p className={authSubheadingClass}>
+          Start booking verified specialists in minutes.
         </p>
-      </aside>
+      </div>
 
-      {/* Right Register Form */}
-      <main className="flex flex-col justify-between bg-background px-4 py-8 sm:px-8 lg:col-span-7">
-        <div className="flex items-center justify-between">
-          <div className="lg:hidden">
-            <VonmedLogo href="/" />
-          </div>
-          <div className="ml-auto">
-            <ThemeToggle />
+      {serverError && (
+        <div className={`mt-6 ${authErrorClass}`} role="alert">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{serverError}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-3.5">
+        <div>
+          <span className={authLabelClass}>I am a</span>
+          <div className="mt-2 grid grid-cols-2 gap-2 rounded-[10px] border border-[#d7dce4] bg-white/60 p-1 dark:border-white/10 dark:bg-white/[0.03]">
+            {ROLE_OPTIONS.map((option) => {
+              const Icon = option.icon;
+              const active = role === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() =>
+                    setValue("role", option.value, { shouldValidate: true })
+                  }
+                  aria-pressed={active}
+                  className={cn(
+                    "flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[7px] text-[13px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/30",
+                    active
+                      ? "bg-white text-[#12151a] shadow-[0_1px_2px_rgba(16,24,40,0.08)] dark:bg-white/10 dark:text-white"
+                      : "text-[#6b7280] hover:text-[#343b45] dark:text-[#8b99ae] dark:hover:text-white"
+                  )}
+                >
+                  <Icon className="h-4 w-4" />
+                  {option.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="mx-auto my-auto w-full max-w-lg py-6">
-          <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-sm">
-            <h2 className="font-display text-2xl font-bold text-foreground">
-              Create your Vonmed account
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              Select your account role to tailor your clinical workspace.
-            </p>
-
-            {serverError && (
-              <div className="mt-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 p-3 text-xs text-danger">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{serverError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
-              {/* Role Cards */}
-              <div>
-                <Label className="mb-2 block">Account Type</Label>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setValue("role", "user")}
-                    className={cn(
-                      "flex cursor-pointer flex-col items-start gap-1.5 rounded-2xl border p-3.5 text-left transition-all",
-                      role === "user"
-                        ? "border-primary bg-primary/10 ring-1 ring-primary"
-                        : "border-border bg-background hover:border-primary/40"
-                    )}
-                  >
-                    <UserIcon
-                      className={cn(
-                        "h-5 w-5",
-                        role === "user" ? "text-primary" : "text-muted"
-                      )}
-                    />
-                    <span className="font-display text-sm font-semibold text-foreground">
-                      Patient
-                    </span>
-                    <span className="text-[11px] text-muted">
-                      Book slots & download prescriptions
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setValue("role", "operator")}
-                    className={cn(
-                      "flex cursor-pointer flex-col items-start gap-1.5 rounded-2xl border p-3.5 text-left transition-all",
-                      role === "operator"
-                        ? "border-primary bg-primary/10 ring-1 ring-primary"
-                        : "border-border bg-background hover:border-primary/40"
-                    )}
-                  >
-                    <Stethoscope
-                      className={cn(
-                        "h-5 w-5",
-                        role === "operator" ? "text-primary" : "text-muted"
-                      )}
-                    />
-                    <span className="font-display text-sm font-semibold text-foreground">
-                      Doctor‑Operator
-                    </span>
-                    <span className="text-[11px] text-muted">
-                      Manage schedule, patients & Rx
-                    </span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <Label htmlFor="reg-name">Full Name</Label>
-                  <Input
-                    id="reg-name"
-                    autoComplete="name"
-                    maxLength={80}
-                    placeholder="e.g. Dr. Anika Rahman"
-                    className="mt-1.5"
-                    {...register("name")}
-                  />
-                  {errors.name && (
-                    <p className="mt-1 text-xs text-danger">
-                      {errors.name.message}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <Label htmlFor="reg-email">Email Address</Label>
-                  <Input
-                    id="reg-email"
-                    type="email"
-                    autoComplete="email"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    maxLength={160}
-                    placeholder="you@domain.com"
-                    className="mt-1.5"
-                    {...register("email")}
-                  />
-                  {errors.email && (
-                    <p className="mt-1 text-xs text-danger">
-                      {errors.email.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Optional Profile Image URL with live preview */}
-              <div>
-                <Label htmlFor="reg-image">
-                  Profile Image URL (Optional)
-                </Label>
-                <div className="mt-1.5 flex items-center gap-3">
-                  <Avatar className="h-11 w-11 shrink-0">
-                    <AvatarImage src={imageValue || undefined} alt="Avatar preview" />
-                    <AvatarFallback>
-                      {nameValue ? nameValue.slice(0, 2).toUpperCase() : "VM"}
-                    </AvatarFallback>
-                  </Avatar>
-                  <Input
-                    id="reg-image"
-                    placeholder="https://images.unsplash.com/..."
-                    {...register("image")}
-                  />
-                </div>
-                {errors.image && (
-                  <p className="mt-1 text-xs text-danger">
-                    {errors.image.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <Label htmlFor="reg-pass">Password</Label>
-                  <div className="relative mt-1.5">
-                    <Input
-                      id="reg-pass"
-                      type={showPass ? "text" : "password"}
-                      autoComplete="new-password"
-                      maxLength={128}
-                      placeholder="Min 6 chars"
-                      className="pr-10"
-                      {...register("password")}
-                    />
-                    <button
-                      type="button"
-                      aria-label={showPass ? "Hide password" : "Show password"}
-                      onClick={() => setShowPass((p) => !p)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-muted hover:text-foreground"
-                    >
-                      {showPass ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="reg-confirm">Confirm Password</Label>
-                  <Input
-                    id="reg-confirm"
-                    type={showPass ? "text" : "password"}
-                    autoComplete="new-password"
-                    maxLength={128}
-                    placeholder="Re-enter password"
-                    className="mt-1.5"
-                    {...register("confirmPassword")}
-                  />
-                  {errors.confirmPassword && (
-                    <p className="mt-1 text-xs text-danger">
-                      {errors.confirmPassword.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Live Password Rules Checklist */}
-              <div className="rounded-xl border border-border bg-background/80 p-3 space-y-1.5">
-                {rules.map((r) => (
-                  <div
-                    key={r.label}
-                    className={cn(
-                      "flex items-center gap-2 text-xs transition-colors",
-                      r.ok ? "text-success font-medium" : "text-muted"
-                    )}
-                  >
-                    {r.ok ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                    ) : (
-                      <Circle className="h-3.5 w-3.5 shrink-0" />
-                    )}
-                    <span>{r.label}</span>
-                  </div>
-                ))}
-              </div>
-
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full"
-                disabled={submitting}
-              >
-                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                Create {role === "operator" ? "Specialist" : "Patient"} Account
-              </Button>
-            </form>
-
-            <div className="my-5 flex items-center gap-3 text-xs text-muted">
-              <div className="h-px flex-1 bg-border" />
-              <span>OR</span>
-              <div className="h-px flex-1 bg-border" />
-            </div>
-
-            <GoogleSignInButton
-              role={role}
-              onCredential={handleGoogleCredential}
-              disabled={submitting}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="reg-name" className={authLabelClass}>
+              Full name <span className={authRequiredMarkClass}>*</span>
+            </Label>
+            <Input
+              id="reg-name"
+              autoComplete="name"
+              maxLength={80}
+              placeholder="e.g. Anika Rahman"
+              className={authInputClass}
+              {...register("name")}
             />
+            {errors.name && (
+              <p className="mt-1.5 text-xs text-danger">
+                {errors.name.message}
+              </p>
+            )}
+          </div>
 
-            <p className="mt-6 text-center text-sm text-muted">
-              Already have an account?{" "}
-              <Link
-                href="/login"
-                className="font-semibold text-primary hover:underline"
-              >
-                Sign in
-              </Link>
-            </p>
+          <div>
+            <Label htmlFor="reg-email" className={authLabelClass}>
+              Email <span className={authRequiredMarkClass}>*</span>
+            </Label>
+            <Input
+              id="reg-email"
+              type="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={160}
+              placeholder="you@example.com"
+              className={authInputClass}
+              {...register("email")}
+            />
+            {errors.email && (
+              <p className="mt-1.5 text-xs text-danger">
+                {errors.email.message}
+              </p>
+            )}
           </div>
         </div>
-      </main>
-    </div>
+
+        <div>
+          <Label htmlFor="reg-image" className={authLabelClass}>
+            Profile photo <span className={authRequiredMarkClass}>(optional)</span>
+          </Label>
+          <div className="mt-2 flex items-center gap-3">
+            <Avatar className="h-10 w-10 shrink-0 border border-black/[0.06] dark:border-white/10">
+              <AvatarImage src={imageValue || undefined} alt="Avatar preview" />
+              <AvatarFallback className="text-[11px] font-semibold text-[#6b7280] dark:text-[#9aa8c2]">
+                {nameValue ? nameValue.slice(0, 2).toUpperCase() : "VM"}
+              </AvatarFallback>
+            </Avatar>
+            <Input
+              id="reg-image"
+              placeholder="Paste an image URL"
+              className="h-10 rounded-[10px] border-[#d7dce4] bg-white/80 text-[14px] text-[#14181f] placeholder:text-[#98a0ac] dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-[#66768f]"
+              {...register("image")}
+            />
+          </div>
+          {errors.image && (
+            <p className="mt-1.5 text-xs text-danger">{errors.image.message}</p>
+          )}
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="reg-pass" className={authLabelClass}>
+              Password <span className={authRequiredMarkClass}>*</span>
+            </Label>
+            <div className="relative">
+              <Input
+                id="reg-pass"
+                type={showPass ? "text" : "password"}
+                autoComplete="new-password"
+                maxLength={128}
+                placeholder="Create a password"
+                className={`${authInputClass} pr-11`}
+                {...register("password")}
+              />
+              <button
+                type="button"
+                aria-label={showPass ? "Hide password" : "Show password"}
+                onClick={() => setShowPass((p) => !p)}
+                className="absolute right-3 top-1/2 mt-1 -translate-y-1/2 cursor-pointer rounded p-1 text-[#8b93a0] transition-colors hover:text-[#343b45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/30 dark:text-[#7c8aa0] dark:hover:text-white"
+              >
+                {showPass ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+            {errors.password && (
+              <p className="mt-1.5 text-xs text-danger">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <Label htmlFor="reg-confirm" className={authLabelClass}>
+              Confirm password <span className={authRequiredMarkClass}>*</span>
+            </Label>
+            <Input
+              id="reg-confirm"
+              type={showPass ? "text" : "password"}
+              autoComplete="new-password"
+              maxLength={128}
+              placeholder="Re-enter password"
+              className={authInputClass}
+              {...register("confirmPassword")}
+            />
+            {errors.confirmPassword && (
+              <p className="mt-1.5 text-xs text-danger">
+                {errors.confirmPassword.message}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          {rules.map((r) => (
+            <span
+              key={r.label}
+              className={cn(
+                "inline-flex items-center gap-1.5 text-[11.5px] transition-colors",
+                r.ok
+                  ? "text-[#15803d] dark:text-[#4ade80]"
+                  : "text-[#98a0ac] dark:text-[#66768f]"
+              )}
+            >
+              <span
+                className={cn(
+                  "flex h-3.5 w-3.5 items-center justify-center rounded-full border",
+                  r.ok
+                    ? "border-[#15803d] bg-[#15803d] text-white dark:border-[#4ade80] dark:bg-[#4ade80] dark:text-[#052e16]"
+                    : "border-[#c5ccd6] dark:border-[#3b4a60]"
+                )}
+              >
+                {r.ok && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
+              </span>
+              {r.label}
+            </span>
+          ))}
+        </div>
+
+        <Button
+          type="submit"
+          size="lg"
+          className={`${authPrimaryButtonClass} mt-5!`}
+          disabled={submitting}
+        >
+          {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+          Create account
+        </Button>
+      </form>
+
+      <div className={`my-5 ${authDividerClass}`}>
+        <div className={authDividerLineClass} />
+        <span>Or continue with</span>
+        <div className={authDividerLineClass} />
+      </div>
+
+      <GoogleSignInButton
+        role={role}
+        onCredential={handleGoogleCredential}
+        disabled={submitting}
+      />
+
+      <p className={`mt-5 text-center ${authMutedTextClass}`}>
+        Already have an account?{" "}
+        <Link href="/login" className={authLinkClass}>
+          Sign in
+        </Link>
+      </p>
+
+      <p className="mt-4 text-center text-[11px] leading-relaxed text-[#9aa1ac] dark:text-[#66768f]">
+        By creating an account you agree to Vonmed&apos;s terms of service and
+        privacy policy.
+      </p>
+    </AuthShell>
   );
 }
