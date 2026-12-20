@@ -404,7 +404,7 @@ function RegisterFormInner() {
               autoCapitalize="none"
               spellCheck={false}
               maxLength={160}
-              placeholder="you@example.com"
+              placeholder="you@email.com"
               className={authInputClass}
               {...register("email")}
             />

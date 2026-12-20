@@ -165,7 +165,7 @@ function LoginFormInner() {
             autoComplete="email"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder="you@example.com"
+            placeholder="you@email.com"
             className={authInputClass}
             {...register("email")}
           />
