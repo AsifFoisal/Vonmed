@@ -36,15 +36,11 @@ import type { AiChatResponse } from "@/types/vonmed";
 export default function AiAssistantPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState("");
-  const scrollEndRef = useRef<HTMLDivElement | null>(null);
+  const feedRef = useRef<HTMLDivElement | null>(null);
   const idCounterRef = useRef(0);
   const lastHistoryRef = useRef<
     { role: "user" | "assistant"; content: string }[]
   >([]);
-
-  useEffect(() => {
-    scrollEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
 
   const chatMutation = useMutation({
     mutationFn: (history: { role: "user" | "assistant"; content: string }[]) =>
@@ -77,6 +73,20 @@ export default function AiAssistantPage() {
       });
     },
   });
+
+  const isSending = chatMutation.isPending;
+
+  useEffect(() => {
+    const feed = feedRef.current;
+    if (!feed) return;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    feed.scrollTo({
+      top: feed.scrollHeight,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }, [messages, isSending]);
 
   const sendMessage = (text: string) => {
     const trimmed = text.trim();
@@ -218,7 +228,11 @@ export default function AiAssistantPage() {
             </div>
 
             {/* Message Feed */}
-            <div className="flex-1 space-y-5 overflow-y-auto p-5">
+            <div
+              ref={feedRef}
+              aria-live="polite"
+              className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-5"
+            >
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -359,8 +373,6 @@ export default function AiAssistantPage() {
                   </div>
                 </div>
               )}
-
-              <div ref={scrollEndRef} />
             </div>
 
             {/* Suggested Prompt Chips */}

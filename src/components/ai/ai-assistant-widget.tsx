@@ -44,7 +44,7 @@ export function AiAssistantWidget() {
 
   const robotContainerRef = useRef<HTMLSpanElement | null>(null);
   const actionRef = useRef<RobotAction>("idle");
-  const scrollEndRef = useRef<HTMLDivElement | null>(null);
+  const feedRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const idCounterRef = useRef(0);
   const lastHistoryRef = useRef<
@@ -81,12 +81,16 @@ export function AiAssistantWidget() {
   }, [open, hovered]);
 
   const scrollToBottom = useCallback(() => {
-    scrollEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const feed = feedRef.current;
+    if (!feed) return;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    feed.scrollTo({
+      top: feed.scrollHeight,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
   }, []);
-
-  useEffect(() => {
-    if (open) scrollToBottom();
-  }, [messages, open, scrollToBottom]);
 
   useEffect(() => {
     if (!open) return;
@@ -131,6 +135,10 @@ export function AiAssistantWidget() {
       });
     },
   });
+
+  useEffect(() => {
+    if (open) scrollToBottom();
+  }, [messages, open, chatMutation.isPending, scrollToBottom]);
 
   const sendMessage = (text: string) => {
     const trimmed = text.trim();
@@ -226,8 +234,9 @@ export function AiAssistantWidget() {
 
           {/* Message feed */}
           <div
+            ref={feedRef}
             aria-live="polite"
-            className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4"
+            className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4"
           >
             {messages.map((msg) => (
               <div
@@ -363,8 +372,6 @@ export function AiAssistantWidget() {
                 </div>
               </div>
             )}
-
-            <div ref={scrollEndRef} />
           </div>
 
           {/* Suggested prompts */}
