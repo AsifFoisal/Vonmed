@@ -31,7 +31,7 @@ Both apps are deployed on Vercel, with the backend connected to MongoDB Atlas an
 - **Checkout** (`/checkout/[appointmentId]`) — order summary, Stripe Checkout redirect (billed in USD), payment initialisation and pending-appointment cancellation that releases the slot.
 - **Payment results** (`/payments/success|fail|cancel`) — the success page sync-confirms the Stripe `session_id` via `POST /payments/confirm`, verifies the appointment through the API and shows a downloadable PDF invoice plus retry/contact actions.
 - **Profile** (`/profile`) — personal details, avatar upload via `POST /uploads`, password change, saved specialists for patients and professional credentials (department, BMDC licence, clinic, experience, fee, conditions treated) for operators.
-- **Login / Register** — email + password and Google Identity Services sign-in (GIS script loaded on demand); demo account quick-fill; password checklist; two selectable role cards (Patient / Doctor-Operator); optional profile photo uploaded from a file with instant preview (via the public signup-avatar endpoint to ImgBB) or pasted as a direct image URL; `callbackUrl` is preserved from protected routes, forwarded between login/register and honoured after password or Google auth when the path is safe and role-compatible (otherwise falls back to the role dashboard).
+- **Login / Register** — email + password and Google Identity Services sign-in (GIS script loaded on demand); password checklist; two selectable role cards (Patient / Doctor-Operator); optional profile photo uploaded from a file with instant preview (via the public signup-avatar endpoint to ImgBB) or pasted as a direct image URL; `callbackUrl` is preserved from protected routes, forwarded between login/register and honoured after password or Google auth when the path is safe and role-compatible (otherwise falls back to the role dashboard). Demo accounts are documented below under [Test accounts](#test-accounts) instead of being shown on the login screen.
 - **Patient dashboard** — overview KPIs and next appointment, upcoming/completed/cancelled appointment tabs (cancel with reason, review completed visits, downloadable invoice/prescription PDFs), payment history with receipts, saved specialists.
 
 ### Doctor / operator workspace (`/dashboard/operator`)
@@ -147,13 +147,15 @@ npm run start
 
 Seeded demo credentials from the Vonmed backend seed script:
 
+Sign in with these credentials on `/login`:
+
 | Role | Email | Password | Lands on |
 | --- | --- | --- | --- |
 | Admin | `admin@vonmed.com` | `Admin@1234` | `/dashboard/admin` |
 | Doctor / Operator | `operator@vonmed.com` | `Doctor@1234` | `/dashboard/operator` |
 | Patient | `patient@vonmed.com` | `Patient@1234` | `/dashboard/patient` |
 
-The login screen also offers one-click quick-fill chips for these accounts.
+These demo credentials are kept out of the login UI; use the values above to sign in.
 
 ---
 

@@ -140,12 +140,6 @@ function LoginFormInner() {
     [googleLogin, completeRedirect]
   );
 
-  const fillDemo = (email: string, password: string) => {
-    setValue("email", email, { shouldValidate: true });
-    setValue("password", password, { shouldValidate: true });
-    setServerError(null);
-  };
-
   return (
     <AuthShell mode="login" contentClassName="max-w-[400px]">
       <div className="text-center">
@@ -256,37 +250,6 @@ function LoginFormInner() {
           Create an account
         </Link>
       </p>
-
-      <div className="mt-6 border-t border-black/[0.06] pt-4 text-center dark:border-white/[0.08]">
-        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#9aa1ac] dark:text-[#66768f]">
-          Demo access
-        </p>
-        <div className="mt-2 flex items-center justify-center gap-3 text-[12px] text-[#6b7280] dark:text-[#9aa8c2]">
-          <button
-            type="button"
-            onClick={() => fillDemo("patient@vonmed.com", "Patient@1234")}
-            className="cursor-pointer underline-offset-4 transition-colors hover:text-[#2563eb] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/30 dark:hover:text-[#7db4ff]"
-          >
-            Patient
-          </button>
-          <span className="text-[#c3c9d2] dark:text-[#3b4a60]">•</span>
-          <button
-            type="button"
-            onClick={() => fillDemo("operator@vonmed.com", "Doctor@1234")}
-            className="cursor-pointer underline-offset-4 transition-colors hover:text-[#2563eb] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/30 dark:hover:text-[#7db4ff]"
-          >
-            Doctor
-          </button>
-          <span className="text-[#c3c9d2] dark:text-[#3b4a60]">•</span>
-          <button
-            type="button"
-            onClick={() => fillDemo("admin@vonmed.com", "Admin@1234")}
-            className="cursor-pointer underline-offset-4 transition-colors hover:text-[#2563eb] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/30 dark:hover:text-[#7db4ff]"
-          >
-            Admin
-          </button>
-        </div>
-      </div>
     </AuthShell>
   );
 }
