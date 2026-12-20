@@ -26,6 +26,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { formatBdt, formatDateDisplay, getStatusBadgeClasses } from "@/lib/utils";
 import type {
   Appointment,
@@ -52,6 +62,8 @@ function ConsultDrawerBody({
   const [advice, setAdvice] = useState(() => activeApt.prescription?.advice || "");
   const [notes, setNotes] = useState(() => activeApt.prescription?.notes || "");
   const [downloadingRx, setDownloadingRx] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
 
   const attendanceMutation = useMutation({
     mutationFn: (payload: { id: string; attendance: "present" | "absent" }) =>
@@ -74,16 +86,26 @@ function ConsultDrawerBody({
     mutationFn: (payload: {
       id: string;
       status: "in-progress" | "completed" | "cancelled";
+      cancelReason?: string;
     }) =>
       apiFetch<{ appointment: Appointment }>(
         `/appointments/${payload.id}/status`,
         {
           method: "PATCH",
-          body: { status: payload.status },
+          body: {
+            status: payload.status,
+            ...(payload.status === "cancelled" && payload.cancelReason?.trim()
+              ? { cancelReason: payload.cancelReason.trim() }
+              : {}),
+          },
         }
       ),
     onSuccess: (_res, vars) => {
       toast.success(`Consultation marked ${vars.status}.`);
+      if (vars.status === "cancelled") {
+        setCancelOpen(false);
+        setCancelReason("");
+      }
       void queryClient.invalidateQueries({ queryKey: ["appointments"] });
       void queryClient.invalidateQueries({ queryKey: ["appointment", activeId] });
       void queryClient.invalidateQueries({ queryKey: ["analytics", "operator"] });
@@ -116,6 +138,20 @@ function ConsultDrawerBody({
     },
     onError: (err: Error) => toast.error(err.message),
   });
+
+  const canStartConsult = activeApt.status === "confirmed";
+  const canCompleteConsult = activeApt.status === "in-progress";
+  const canCancelConsult = activeApt.status === "confirmed";
+  const canRecordAttendance = ["confirmed", "in-progress", "completed"].includes(
+    activeApt.status
+  );
+  const canIssuePrescription = ["in-progress", "completed"].includes(
+    activeApt.status
+  );
+  const isMutating =
+    attendanceMutation.isPending ||
+    statusMutation.isPending ||
+    prescriptionMutation.isPending;
 
   const handleSavePrescription = (e: React.FormEvent) => {
     e.preventDefault();
@@ -169,6 +205,11 @@ function ConsultDrawerBody({
           Contact: {activeApt.patient.phone || "N/A"} •{" "}
           {activeApt.patient.email || "N/A"}
         </p>
+        {activeApt.cancelReason && (
+          <p className="text-xs text-danger">
+            Cancellation reason: {activeApt.cancelReason}
+          </p>
+        )}
         <div className="border-t border-border pt-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">
             Reported Symptoms
@@ -189,7 +230,7 @@ function ConsultDrawerBody({
               type="button"
               size="sm"
               variant={activeApt.attendance === "present" ? "default" : "outline"}
-              disabled={attendanceMutation.isPending}
+              disabled={!canRecordAttendance || isMutating}
               onClick={() =>
                 attendanceMutation.mutate({
                   id: activeApt._id,
@@ -206,7 +247,7 @@ function ConsultDrawerBody({
               variant={
                 activeApt.attendance === "absent" ? "destructive" : "outline"
               }
-              disabled={attendanceMutation.isPending}
+              disabled={!canRecordAttendance || isMutating}
               onClick={() =>
                 attendanceMutation.mutate({
                   id: activeApt._id,
@@ -218,6 +259,13 @@ function ConsultDrawerBody({
               Absent
             </Button>
           </div>
+          {!canRecordAttendance && (
+            <p className="mt-2 text-[11px] leading-relaxed text-muted">
+              {activeApt.status === "pending"
+                ? "Attendance can be recorded once the appointment is confirmed."
+                : "Attendance cannot be changed for a cancelled consultation."}
+            </p>
+          )}
         </div>
 
         <div className="rounded-2xl border border-border bg-background p-4">
@@ -225,12 +273,11 @@ function ConsultDrawerBody({
             Consultation Progression
           </p>
           <div className="mt-2.5 flex flex-wrap gap-2">
-            {(activeApt.status === "confirmed" ||
-              activeApt.status === "pending") && (
+            {canStartConsult && (
               <Button
                 type="button"
                 size="sm"
-                disabled={statusMutation.isPending}
+                disabled={isMutating}
                 onClick={() =>
                   statusMutation.mutate({
                     id: activeApt._id,
@@ -242,12 +289,12 @@ function ConsultDrawerBody({
                 Start Consult
               </Button>
             )}
-            {activeApt.status === "in-progress" && (
+            {canCompleteConsult && (
               <Button
                 type="button"
                 size="sm"
                 className="bg-emerald-600 text-white hover:bg-emerald-700"
-                disabled={statusMutation.isPending}
+                disabled={isMutating}
                 onClick={() =>
                   statusMutation.mutate({
                     id: activeApt._id,
@@ -259,27 +306,45 @@ function ConsultDrawerBody({
                 Mark Completed
               </Button>
             )}
-            {["pending", "confirmed", "in-progress"].includes(
-              activeApt.status
-            ) && (
+            {canCancelConsult && (
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
                 className="text-danger hover:bg-danger/5"
-                disabled={statusMutation.isPending}
-                onClick={() =>
-                  statusMutation.mutate({
-                    id: activeApt._id,
-                    status: "cancelled",
-                  })
-                }
+                disabled={isMutating}
+                onClick={() => {
+                  setCancelReason("");
+                  setCancelOpen(true);
+                }}
               >
                 <XCircle className="h-3.5 w-3.5" />
                 Cancel
               </Button>
             )}
           </div>
+          {activeApt.status === "pending" && (
+            <p className="mt-2 text-[11px] leading-relaxed text-muted">
+              This booking is awaiting payment confirmation. The consultation
+              can start once it is confirmed.
+            </p>
+          )}
+          {activeApt.status === "in-progress" && (
+            <p className="mt-2 text-[11px] leading-relaxed text-muted">
+              Finish the consultation with Mark Completed. Cancellation is only
+              available before a consultation starts.
+            </p>
+          )}
+          {activeApt.status === "completed" && (
+            <p className="mt-2 text-[11px] leading-relaxed text-muted">
+              This consultation is completed and locked.
+            </p>
+          )}
+          {activeApt.status === "cancelled" && (
+            <p className="mt-2 text-[11px] leading-relaxed text-muted">
+              This appointment has been cancelled and cannot be modified.
+            </p>
+          )}
         </div>
       </div>
 
@@ -322,6 +387,19 @@ function ConsultDrawerBody({
         )}
       </div>
 
+      {!canIssuePrescription ? (
+        <div className="rounded-2xl border border-border bg-background p-5">
+          <h3 className="font-display flex items-center gap-2 text-base font-semibold text-foreground">
+            <FileText className="h-4 w-4 text-primary" />
+            Digital Prescription Builder
+          </h3>
+          <p className="mt-2 text-xs leading-relaxed text-muted">
+            {activeApt.status === "cancelled"
+              ? "Prescriptions cannot be issued for a cancelled consultation."
+              : "Prescriptions can be issued once the consultation is in progress or completed."}
+          </p>
+        </div>
+      ) : (
       <form
         onSubmit={handleSavePrescription}
         className="space-y-4 rounded-2xl border border-primary/20 bg-elevated/30 p-5"
@@ -474,13 +552,76 @@ function ConsultDrawerBody({
           </div>
         </div>
 
-        <Button type="submit" disabled={prescriptionMutation.isPending}>
+        <Button type="submit" disabled={isMutating}>
           {prescriptionMutation.isPending && (
             <Loader2 className="h-4 w-4 animate-spin" />
           )}
           Issue & Save Digital Prescription
         </Button>
       </form>
+      )}
+
+      <AlertDialog
+        open={cancelOpen}
+        onOpenChange={(open) => {
+          if (statusMutation.isPending) return;
+          setCancelOpen(open);
+          if (!open) setCancelReason("");
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancel this consultation?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The appointment will be marked cancelled and the time slot will
+              be released. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div>
+            <Label
+              htmlFor="operator-cancel-reason"
+              className="text-xs text-muted"
+            >
+              Reason for cancellation <span className="text-danger">*</span>
+            </Label>
+            <Textarea
+              id="operator-cancel-reason"
+              rows={3}
+              maxLength={300}
+              value={cancelReason}
+              onChange={(e) => setCancelReason(e.target.value)}
+              placeholder="e.g. Emergency schedule conflict; please rebook another slot."
+              className="mt-1.5"
+            />
+            <p className="mt-1.5 text-[11px] text-muted">
+              Shared with the patient in their appointment details.
+            </p>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={statusMutation.isPending}>
+              Keep Appointment
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={statusMutation.isPending || !cancelReason.trim()}
+              className="bg-danger text-white hover:bg-danger/90"
+              onClick={(event) => {
+                event.preventDefault();
+                if (!cancelReason.trim()) return;
+                statusMutation.mutate({
+                  id: activeApt._id,
+                  status: "cancelled",
+                  cancelReason,
+                });
+              }}
+            >
+              {statusMutation.isPending && (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              )}
+              Cancel Consultation
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

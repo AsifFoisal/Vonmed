@@ -1,22 +1,25 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import { Wallet, Star, TrendingUp } from "lucide-react";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-} from "recharts";
 import { apiFetch } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatBdt, formatDateDisplay, getStatusBadgeClasses } from "@/lib/utils";
 import type { OperatorAnalytics } from "@/types/vonmed";
+
+const OperatorMonthlyRevenueBarChart = dynamic(
+  () =>
+    import("@/components/dashboard/charts").then(
+      (mod) => mod.OperatorMonthlyRevenueBarChart
+    ),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-72 w-full rounded-xl" />,
+  }
+);
 
 export default function OperatorEarningsPage() {
   const { data, isLoading } = useQuery({
@@ -85,20 +88,7 @@ export default function OperatorEarningsPage() {
           Monthly Revenue Breakdown (BDT ৳)
         </h2>
         <div className="mt-4 h-72 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data.monthly}>
-              <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-              <XAxis dataKey="month" fontSize={12} />
-              <YAxis fontSize={12} />
-              <Tooltip />
-              <Bar
-                dataKey="revenue"
-                name="Revenue (BDT)"
-                fill="#0066FF"
-                radius={[8, 8, 0, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
+          <OperatorMonthlyRevenueBarChart data={data.monthly} />
         </div>
       </section>
 

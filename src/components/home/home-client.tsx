@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useReducedMotion } from "motion/react";
 import {
@@ -16,6 +17,9 @@ import {
   Star,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  MapPin,
+  Stethoscope,
 } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
@@ -224,11 +228,26 @@ function SeeAllCard() {
 }
 
 export function HomeClient() {
+  const router = useRouter();
   const prefersReduced = useReducedMotion();
 
   const [testimonialIdx, setTestimonialIdx] = useState(0);
   const [sliderPaused, setSliderPaused] = useState(false);
   const [doctorStart, setDoctorStart] = useState(0);
+  const [heroDepartment, setHeroDepartment] = useState("all");
+  const [heroCity, setHeroCity] = useState("");
+
+  const handleHeroSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const params = new URLSearchParams();
+    if (heroDepartment && heroDepartment !== "all") {
+      params.set("department", heroDepartment);
+    }
+    const city = heroCity.trim();
+    if (city) params.set("location", city);
+    const query = params.toString();
+    router.push(query ? `/doctors?${query}` : "/doctors");
+  };
 
   const { data: deptData, isLoading: deptLoading } = useQuery({
     queryKey: ["departments"],
@@ -333,18 +352,106 @@ export function HomeClient() {
                   faster, and stay confident at every step.
                 </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                  <Link
-                    href="/doctors"
-                    className="inline-flex items-center justify-center rounded-full bg-primary px-7 py-3.5 text-[14.5px] font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-hover active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                  >
-                    Book an Appointment
-                  </Link>
+                <form
+                  onSubmit={handleHeroSearch}
+                  role="search"
+                  aria-label="Find a specialist"
+                  className="mt-7 max-w-[590px] rounded-[20px] border border-border bg-elevated/70 p-2 shadow-[0_12px_32px_-18px_rgba(15,23,42,0.25)] backdrop-blur-sm"
+                >
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                    <div className="flex min-w-0 flex-1 flex-col justify-center rounded-[14px] bg-surface px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-primary/35">
+                      <label
+                        htmlFor="hero-department"
+                        className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted"
+                      >
+                        <Stethoscope
+                          className="h-3 w-3 text-primary"
+                          aria-hidden="true"
+                        />
+                        Specialty / Department
+                      </label>
+                      <div className="relative mt-1">
+                        <select
+                          id="hero-department"
+                          value={heroDepartment}
+                          onChange={(e) => setHeroDepartment(e.target.value)}
+                          disabled={deptLoading}
+                          className="w-full cursor-pointer appearance-none bg-transparent pr-5 text-[13.5px] font-medium text-foreground outline-none disabled:cursor-wait disabled:opacity-60"
+                        >
+                          <option value="all" className="bg-surface text-foreground">
+                            {deptLoading
+                              ? "Loading departments..."
+                              : "All departments"}
+                          </option>
+                          {departments.map((dept) => (
+                            <option
+                              key={dept._id}
+                              value={dept.slug}
+                              className="bg-surface text-foreground"
+                            >
+                              {dept.name}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          className="pointer-events-none absolute right-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+
+                    <div
+                      aria-hidden="true"
+                      className="hidden w-px self-stretch bg-border sm:block"
+                    />
+
+                    <div className="flex min-w-0 flex-1 flex-col justify-center rounded-[14px] bg-surface px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-primary/35">
+                      <label
+                        htmlFor="hero-city"
+                        className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted"
+                      >
+                        <MapPin
+                          className="h-3 w-3 text-primary"
+                          aria-hidden="true"
+                        />
+                        City
+                      </label>
+                      <input
+                        id="hero-city"
+                        type="text"
+                        value={heroCity}
+                        onChange={(e) => setHeroCity(e.target.value)}
+                        placeholder="e.g. Dhaka, Chattogram"
+                        maxLength={80}
+                        autoComplete="address-level2"
+                        className="mt-1 w-full bg-transparent text-[13.5px] font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted/65"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-primary px-5 py-3 text-[13.5px] font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-elevated active:scale-[0.99]"
+                    >
+                      <Search className="h-4 w-4" aria-hidden="true" />
+                      Find Specialists
+                    </button>
+                  </div>
+                </form>
+
+                <div className="mt-5 flex flex-wrap items-center gap-3.5">
                   <Link
                     href="/ai-assistant"
-                    className="inline-flex items-center justify-center rounded-full border border-border bg-surface px-7 py-3.5 text-[14.5px] font-semibold text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-elevated active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-surface px-6 py-3 text-[14px] font-semibold text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-elevated active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                   >
-                    AI Health Assistant
+                    <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+                    Talk to AI Health Assistant
+                  </Link>
+                  <Link
+                    href="/doctors"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-[13.5px] font-semibold text-primary transition-colors hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                  >
+                    Book an Appointment
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>
               </div>

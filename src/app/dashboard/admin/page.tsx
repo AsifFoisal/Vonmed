@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -13,17 +14,6 @@ import {
   Mail,
   CheckCircle2,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-} from "recharts";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -31,6 +21,28 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatBdt } from "@/lib/utils";
 import type { AdminAnalytics, ContactTicket } from "@/types/vonmed";
+
+const AdminRevenueLineChart = dynamic(
+  () =>
+    import("@/components/dashboard/charts").then(
+      (mod) => mod.AdminRevenueLineChart
+    ),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-64 w-full rounded-xl" />,
+  }
+);
+
+const AdminTopDepartmentsChart = dynamic(
+  () =>
+    import("@/components/dashboard/charts").then(
+      (mod) => mod.AdminTopDepartmentsChart
+    ),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-64 w-full rounded-xl" />,
+  }
+);
 
 export default function AdminOverviewPage() {
   const queryClient = useQueryClient();
@@ -169,22 +181,7 @@ export default function AdminOverviewPage() {
             Platform Revenue by Month (BDT ৳)
           </h2>
           <div className="mt-4 h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data.revenueByMonth}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                <XAxis dataKey="month" fontSize={12} />
-                <YAxis fontSize={12} />
-                <Tooltip />
-                <Line
-                  type="monotone"
-                  dataKey="revenue"
-                  name="Revenue (BDT)"
-                  stroke="#0066FF"
-                  strokeWidth={2.5}
-                  dot={{ r: 4 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+            <AdminRevenueLineChart data={data.revenueByMonth} />
           </div>
         </section>
 
@@ -193,20 +190,7 @@ export default function AdminOverviewPage() {
             Top Specialties by Bookings
           </h2>
           <div className="mt-4 h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.topDepartments}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                <XAxis dataKey="name" fontSize={11} />
-                <YAxis allowDecimals={false} fontSize={12} />
-                <Tooltip />
-                <Bar
-                  dataKey="appointments"
-                  name="Appointments"
-                  fill="#6EA6FF"
-                  radius={[8, 8, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            <AdminTopDepartmentsChart data={data.topDepartments} />
           </div>
         </section>
       </div>

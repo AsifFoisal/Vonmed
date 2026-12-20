@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -10,17 +11,6 @@ import {
   Star,
   AlertCircle,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-} from "recharts";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/providers/auth-provider";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +18,28 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatBdt, formatDateDisplay, getStatusBadgeClasses } from "@/lib/utils";
 import type { OperatorAnalytics } from "@/types/vonmed";
+
+const OperatorMonthlyVolumeChart = dynamic(
+  () =>
+    import("@/components/dashboard/charts").then(
+      (mod) => mod.OperatorMonthlyVolumeChart
+    ),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-64 w-full rounded-xl" />,
+  }
+);
+
+const OperatorMonthlyRevenueAreaChart = dynamic(
+  () =>
+    import("@/components/dashboard/charts").then(
+      (mod) => mod.OperatorMonthlyRevenueAreaChart
+    ),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-64 w-full rounded-xl" />,
+  }
+);
 
 export default function OperatorOverviewPage() {
   const { user } = useAuth();
@@ -131,20 +143,7 @@ export default function OperatorOverviewPage() {
                 Monthly Appointment Volume
               </h2>
               <div className="mt-4 h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={data.monthly}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                    <XAxis dataKey="month" fontSize={12} />
-                    <YAxis allowDecimals={false} fontSize={12} />
-                    <Tooltip />
-                    <Bar
-                      dataKey="appointments"
-                      name="Appointments"
-                      fill="#0066FF"
-                      radius={[8, 8, 0, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
+                <OperatorMonthlyVolumeChart data={data.monthly} />
               </div>
             </section>
 
@@ -153,22 +152,7 @@ export default function OperatorOverviewPage() {
                 Monthly Revenue Trend (BDT ৳)
               </h2>
               <div className="mt-4 h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={data.monthly}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                    <XAxis dataKey="month" fontSize={12} />
-                    <YAxis fontSize={12} />
-                    <Tooltip />
-                    <Area
-                      type="monotone"
-                      dataKey="revenue"
-                      name="Revenue (BDT)"
-                      stroke="#0066FF"
-                      fill="#0066FF"
-                      fillOpacity={0.2}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <OperatorMonthlyRevenueAreaChart data={data.monthly} />
               </div>
             </section>
           </div>
