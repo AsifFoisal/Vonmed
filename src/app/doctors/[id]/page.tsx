@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { DoctorProfileClient } from "@/components/doctors/doctor-profile-client";
+import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Specialist Profile & Booking",
   description:
     "View specialist credentials, patient reviews, and open consultation slots to book immediately on Vonmed.",
-};
+});
 
 export default async function DoctorDetailPage({
   params,

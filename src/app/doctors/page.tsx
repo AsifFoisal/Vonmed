@@ -1,15 +1,16 @@
 import React, { Suspense } from "react";
-import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { DoctorsDirectory } from "@/components/doctors/doctors-directory";
 import { Skeleton } from "@/components/ui/skeleton";
+import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Find Specialists",
   description:
     "Search BMDC-verified specialist doctors in Bangladesh by department, city, consultation fee in BDT, and rating.",
-};
+  path: "/doctors",
+});
 
 export default function DoctorsPage() {
   return (

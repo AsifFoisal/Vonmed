@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -15,12 +14,14 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
 import { ImageReveal, MotionReveal } from "@/components/motion/primitives";
+import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "About Vonmed",
   description:
     "Learn about Vonmed's clinical standards, healthcare advisory board, partner medical centers in Bangladesh, and our mission.",
-};
+  path: "/about",
+});
 
 const ADVISORY_TEAM = [
   {
