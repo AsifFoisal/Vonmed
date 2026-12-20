@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/providers/theme-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import { AuthProvider } from "@/providers/auth-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { RouteTransitionLoader } from "@/components/brand/route-transition-loader";
 import { getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <AuthProvider>
               <TooltipProvider delayDuration={200}>
                 {children}
+                <RouteTransitionLoader />
                 <Toaster richColors position="top-right" closeButton />
               </TooltipProvider>
             </AuthProvider>

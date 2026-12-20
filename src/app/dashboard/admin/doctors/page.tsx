@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
+import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -169,10 +169,10 @@ export default function AdminDoctorsPage() {
       </div>
 
       {isLoading ? (
-        <div className="space-y-4">
-          <Skeleton className="h-44 rounded-2xl" />
-          <Skeleton className="h-44 rounded-2xl" />
-        </div>
+        <VonmedLoaderPanel
+          className="min-h-[360px]"
+          label="Loading verification queue"
+        />
       ) : isError ? (
         <div className="rounded-2xl border border-border bg-surface p-8 text-center">
           <p className="text-sm text-muted">

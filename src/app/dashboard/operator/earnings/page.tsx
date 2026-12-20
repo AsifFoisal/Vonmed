@@ -7,6 +7,7 @@ import { Wallet, Star, TrendingUp } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
 import { formatBdt, formatDateDisplay, getStatusBadgeClasses } from "@/lib/utils";
 import type { OperatorAnalytics } from "@/types/vonmed";
 
@@ -29,14 +30,10 @@ export default function OperatorEarningsPage() {
 
   if (isLoading || !data) {
     return (
-      <div className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
-        </div>
-        <Skeleton className="h-72 rounded-2xl" />
-      </div>
+      <VonmedLoaderPanel
+        className="min-h-[420px]"
+        label="Loading earnings"
+      />
     );
   }
 

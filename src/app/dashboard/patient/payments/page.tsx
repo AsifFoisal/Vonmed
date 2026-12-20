@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { apiFetch, downloadPdfBlob } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
 import { formatBdt, formatDateDisplay, getStatusBadgeClasses } from "@/lib/utils";
 import type { Payment } from "@/types/vonmed";
 
@@ -68,7 +68,10 @@ export default function PatientPaymentsPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-64 rounded-2xl" />
+        <VonmedLoaderPanel
+          className="min-h-[260px]"
+          label="Loading payment history"
+        />
       ) : isError ? (
         <div className="rounded-2xl border border-border bg-surface p-8 text-center">
           <p className="text-sm text-muted">Unable to load payment history.</p>

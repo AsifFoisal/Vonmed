@@ -16,6 +16,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
 import { formatBdt, formatDateDisplay, getStatusBadgeClasses } from "@/lib/utils";
 import type { OperatorAnalytics } from "@/types/vonmed";
 
@@ -68,17 +69,10 @@ export default function OperatorOverviewPage() {
       )}
 
       {isLoading ? (
-        <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 rounded-2xl" />
-            ))}
-          </div>
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Skeleton className="h-72 rounded-2xl" />
-            <Skeleton className="h-72 rounded-2xl" />
-          </div>
-        </div>
+        <VonmedLoaderPanel
+          className="min-h-[420px]"
+          label="Loading specialist analytics"
+        />
       ) : isError || !data ? (
         <div className="rounded-2xl border border-border bg-surface p-8 text-center">
           <p className="text-sm text-muted">

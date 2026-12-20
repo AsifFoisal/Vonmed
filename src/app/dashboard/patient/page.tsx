@@ -18,7 +18,7 @@ import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
 import { formatBdt, formatDateDisplay, formatMode, getStatusBadgeClasses } from "@/lib/utils";
 import type { Appointment, PaginationMeta, Payment } from "@/types/vonmed";
 
@@ -112,11 +112,7 @@ export default function PatientOverviewPage() {
 
       {/* KPI Cards */}
       {aptsLoading || payLoading ? (
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
-        </div>
+        <VonmedLoaderPanel label="Loading your dashboard" />
       ) : (
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-border bg-surface p-5">

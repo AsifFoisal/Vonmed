@@ -8,7 +8,7 @@ import { apiFetch, downloadPdfBlob } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
+import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
 import {
   Select,
   SelectContent,
@@ -112,7 +112,10 @@ export default function AdminAppointmentsPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-72 rounded-2xl" />
+        <VonmedLoaderPanel
+          className="min-h-[320px]"
+          label="Loading appointments"
+        />
       ) : (
         <>
           <div className="overflow-hidden rounded-2xl border border-border bg-surface">

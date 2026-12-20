@@ -23,7 +23,10 @@ import {
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import {
+  VonmedLoader,
+  VonmedLoaderPanel,
+} from "@/components/brand/vonmed-loader";
 import {
   Select,
   SelectContent,
@@ -505,12 +508,12 @@ export function HomeClient() {
                 <div className="grid grid-cols-2 items-center gap-3.5 sm:grid-cols-4 sm:gap-4">
                   {featuredLoading ? (
                     <>
-                      {Array.from({ length: 3 }).map((_, i) => (
-                        <Skeleton
-                          key={i}
-                          className="aspect-square rounded-[22px]"
+                      <div className="col-span-2 flex min-h-[200px] items-center justify-center rounded-[22px] border border-border bg-surface sm:col-span-3">
+                        <VonmedLoader
+                          className="max-w-[200px] bg-transparent"
+                          label="Loading featured specialists"
                         />
-                      ))}
+                      </div>
                       <SeeAllCard />
                     </>
                   ) : visibleDoctors.length > 0 ? (
@@ -620,11 +623,10 @@ export function HomeClient() {
         </MotionReveal>
 
         {featuredLoading ? (
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-80 rounded-2xl" />
-            ))}
-          </div>
+          <VonmedLoaderPanel
+            className="mt-10 min-h-[360px]"
+            label="Loading featured specialists"
+          />
         ) : featuredError ? (
           <div className="mt-10 rounded-2xl border border-border bg-surface p-8 text-center">
             <p className="text-sm text-muted">
@@ -672,11 +674,10 @@ export function HomeClient() {
           </MotionReveal>
 
           {deptLoading ? (
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-40 rounded-2xl" />
-              ))}
-            </div>
+            <VonmedLoaderPanel
+              className="mt-10 min-h-[320px]"
+              label="Loading departments"
+            />
           ) : (
             <div className="mt-10 grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {departments.map((dept, idx) => (

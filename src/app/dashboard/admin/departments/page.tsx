@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Skeleton } from "@/components/ui/skeleton";
+import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
 import {
   Select,
   SelectContent,
@@ -146,7 +146,10 @@ export default function AdminDepartmentsPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-72 rounded-2xl" />
+        <VonmedLoaderPanel
+          className="min-h-[320px]"
+          label="Loading departments"
+        />
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border bg-surface">
           <div className="overflow-x-auto">

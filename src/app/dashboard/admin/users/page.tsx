@@ -9,7 +9,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Skeleton } from "@/components/ui/skeleton";
+import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Select,
@@ -123,7 +123,10 @@ export default function AdminUsersPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-72 rounded-2xl" />
+        <VonmedLoaderPanel
+          className="min-h-[320px]"
+          label="Loading users"
+        />
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border bg-surface">
           <div className="overflow-x-auto">

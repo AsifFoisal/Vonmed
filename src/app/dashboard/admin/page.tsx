@@ -19,6 +19,7 @@ import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
 import { formatBdt } from "@/lib/utils";
 import type { AdminAnalytics, ContactTicket } from "@/types/vonmed";
 
@@ -75,14 +76,10 @@ export default function AdminOverviewPage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 rounded-2xl" />
-          ))}
-        </div>
-        <Skeleton className="h-80 rounded-2xl" />
-      </div>
+      <VonmedLoaderPanel
+        className="min-h-[420px]"
+        label="Loading platform analytics"
+      />
     );
   }
 
