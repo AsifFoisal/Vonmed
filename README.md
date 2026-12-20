@@ -56,7 +56,7 @@ Both apps are deployed on Vercel, with the backend connected to MongoDB Atlas an
 - JWT auth stored in `localStorage.vonmed_token` plus a JS-readable `vonmed_token` cookie.
 - Edge `middleware.ts` verifying HS256 JWTs with `jose` + `JWT_SECRET`; role routing; callback URL preservation; per-role layout guards via `RoleGuard`.
 - Automatic session-expiry handling on `401` and forced logout on `403` suspension.
-- Light/dark theme (`next-themes`) with the refreshed blue telehealth palette, `#E3EFFC` light canvas and Plus Jakarta Sans throughout.
+- Light/dark theme (`next-themes`) with the refreshed blue telehealth palette, `#E3EFFC` light canvas, Plus Jakarta Sans display headings and Inter body text.
 - Per-page metadata (titles, descriptions, canonical URLs, OpenGraph/Twitter cards) via server layouts and a shared helper; authenticated/transactional pages are `noindex`.
 - Recharts chart modules are dynamically imported (`next/dynamic`, client-only with skeleton fallbacks) on the operator overview/earnings and admin overview pages.
 - Route-level loading skeletons (`/`, `/doctors`, `/profile`, `/dashboard/*`), empty states, error states with retry, 404, route error boundary and global error boundary.
@@ -268,7 +268,7 @@ Every route has a colocated `page.tsx`; loading states exist for the home, docto
 - **Light theme:** canvas `#E3EFFC`, surface `#FFFFFF`, elevated `#F0F6FE`, border `#D6E4F5`, foreground `#0D1117`, muted `#4B5B72`, primary `#0066FF`, primary-deep `#0052CC`, accent `#A3C8FF`, coral `#FF6B57`.
 - **Dark theme:** background `#080D17`, surface `#0F1726`, elevated `#172033`, border `#243149`, foreground `#EEF3FF`, muted `#9AA8C2`, primary `#4D94FF`, primary-deep `#3B82F6`, accent `#A3C8FF`.
 - **Auth shell:** a reference-matched sky-blue gradient backdrop with an internal header, form card and dot artwork, shared by login and register.
-- **Typography:** Plus Jakarta Sans for both display and body text (`font-display` / `font-sans`), loaded with `next/font`.
+- **Typography:** Plus Jakarta Sans for display headings (`font-display`) and Inter for body text (`font-sans`), loaded with `next/font`.
 - **Primitives:** blue-tinted Tailwind v4 tokens (`bg-background`, `bg-surface`, `text-foreground`, `text-muted`, `border-border`, `bg-primary`, …) defined in `src/app/globals.css`, with pill buttons and the hero's blue glass-card treatment (`.hero-blue-card`, `.dept-pill`, `.hero-doctor-card`).
 - **Motion:** `motion/react` entrance/reveal helpers gate animations behind `useReducedMotion`; counts and reveals degrade gracefully when motion is reduced.
 - **Accessibility:** semantic landmarks, skip-to-content link, per-page h1, visible focus rings, ARIA labels on icon buttons and AA-conscious contrast.
