@@ -19,7 +19,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatBdt, formatDateDisplay, getStatusBadgeClasses } from "@/lib/utils";
+import { formatBdt, formatDateDisplay, formatMode, getStatusBadgeClasses } from "@/lib/utils";
 import type { Appointment, PaginationMeta, Payment } from "@/types/vonmed";
 
 function getCountdownText(dateStr: string): string {
@@ -198,7 +198,7 @@ export default function PatientOverviewPage() {
                 <span>
                   {formatDateDisplay(nextAppointment.date)} •{" "}
                   <strong>{nextAppointment.startTime}</strong> (
-                  <span className="capitalize">{nextAppointment.mode}</span>)
+                  <span className="capitalize">{formatMode(nextAppointment.mode)}</span>)
                 </span>
                 {nextAppointment.paymentStatus === "unpaid" ? (
                   <Button size="sm" variant="coral" asChild>

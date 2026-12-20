@@ -92,7 +92,7 @@ export default function PatientPaymentsPage() {
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border bg-surface">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="responsive-table w-full text-left text-sm">
               <thead className="border-b border-border bg-background/60 text-xs uppercase text-muted">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Booking Ref</th>
@@ -109,30 +109,30 @@ export default function PatientPaymentsPage() {
               <tbody className="divide-y divide-border">
                 {payments.map((p) => (
                   <tr key={p._id} className="hover:bg-background/40">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold">
+                    <td data-label="Booking Ref" className="px-4 py-3 font-mono text-xs font-semibold">
                       {p.bookingRef}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-muted">
+                    <td data-label="Transaction ID" className="px-4 py-3 font-mono text-xs text-muted">
                       {p.transactionId}
                     </td>
-                    <td className="px-4 py-3 font-medium text-foreground">
+                    <td data-label="Specialist" className="px-4 py-3 font-medium text-foreground">
                       {p.appointment?.doctor?.name || "—"}
                     </td>
-                    <td className="px-4 py-3 font-semibold text-foreground">
+                    <td data-label="Amount" className="px-4 py-3 font-semibold text-foreground">
                       {formatBdt(p.amount)}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Status" className="px-4 py-3">
                       <Badge className={getStatusBadgeClasses(p.status)}>
                         {p.status}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-xs text-muted">
+                    <td data-label="Date" className="px-4 py-3 text-xs text-muted">
                       {formatDateDisplay(
                         (p.paidAt || p.createdAt).slice(0, 10),
                         "dd MMM yyyy"
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td data-label="Receipt" className="px-4 py-3 text-right">
                       {p.status === "paid" && p.appointment?._id ? (
                         <Button
                           size="sm"

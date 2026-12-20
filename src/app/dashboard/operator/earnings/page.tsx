@@ -97,7 +97,7 @@ export default function OperatorEarningsPage() {
           <h3 className="font-display text-base font-semibold text-foreground">
             Monthly Ledger
           </h3>
-          <table className="mt-4 w-full text-left text-sm">
+          <table className="responsive-table w-full text-left text-sm">
             <thead className="border-b border-border text-xs uppercase text-muted">
               <tr>
                 <th className="py-2">Month</th>
@@ -108,9 +108,9 @@ export default function OperatorEarningsPage() {
             <tbody className="divide-y divide-border">
               {data.monthly.map((m) => (
                 <tr key={m.month}>
-                  <td className="py-2.5 font-medium">{m.month}</td>
-                  <td className="py-2.5 text-muted">{m.appointments}</td>
-                  <td className="py-2.5 text-right font-semibold">
+                  <td data-label="Month" className="py-2.5 font-medium">{m.month}</td>
+                  <td data-label="Consultations" className="py-2.5 text-muted">{m.appointments}</td>
+                  <td data-label="Revenue" className="py-2.5 text-right font-semibold">
                     {formatBdt(m.revenue)}
                   </td>
                 </tr>

@@ -23,7 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatBdt, formatDateDisplay, getStatusBadgeClasses } from "@/lib/utils";
+import { formatBdt, formatDateDisplay, formatMode, getStatusBadgeClasses } from "@/lib/utils";
 import type { Appointment, PaginationMeta } from "@/types/vonmed";
 
 export default function AdminAppointmentsPage() {
@@ -117,7 +117,7 @@ export default function AdminAppointmentsPage() {
         <>
           <div className="overflow-hidden rounded-2xl border border-border bg-surface">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="responsive-table w-full text-left text-sm">
                 <thead className="border-b border-border bg-background/60 text-xs uppercase text-muted">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Patient</th>
@@ -133,10 +133,10 @@ export default function AdminAppointmentsPage() {
                 <tbody className="divide-y divide-border">
                   {appointments.map((apt) => (
                     <tr key={apt._id}>
-                      <td className="px-4 py-3 font-medium">
+                      <td data-label="Patient" className="px-4 py-3 font-medium">
                         {apt.patient.name}
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="Specialist" className="px-4 py-3">
                         <p className="font-medium text-foreground">
                           {apt.doctor.name}
                         </p>
@@ -144,14 +144,14 @@ export default function AdminAppointmentsPage() {
                           {apt.doctor.department.name}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-xs text-muted">
+                      <td data-label="Schedule" className="px-4 py-3 text-xs text-muted">
                         {formatDateDisplay(apt.date, "dd MMM yyyy")} •{" "}
                         {apt.startTime}
                       </td>
-                      <td className="px-4 py-3 font-semibold">
+                      <td data-label="Fee" className="px-4 py-3 font-semibold">
                         {formatBdt(apt.fee)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="Status" className="px-4 py-3">
                         <div className="flex flex-wrap gap-1">
                           <Badge className={getStatusBadgeClasses(apt.status)}>
                             {apt.status}
@@ -167,7 +167,7 @@ export default function AdminAppointmentsPage() {
                           </Badge>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td data-label="Actions" className="px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-1.5">
                           <Button
                             size="sm"
@@ -243,7 +243,7 @@ export default function AdminAppointmentsPage() {
               <p>
                 <strong>Time:</strong> {formatDateDisplay(detailTarget.date)} •{" "}
                 {detailTarget.startTime} – {detailTarget.endTime} (
-                {detailTarget.mode})
+                {formatMode(detailTarget.mode)})
               </p>
               <p>
                 <strong>Symptoms:</strong>{" "}

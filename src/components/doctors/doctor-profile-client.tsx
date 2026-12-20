@@ -37,7 +37,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { cn, formatBdt, formatDateDisplay } from "@/lib/utils";
+import { cn, formatBdt, formatDateDisplay, formatMode } from "@/lib/utils";
 import type {
   Appointment,
   DoctorCard,
@@ -490,7 +490,7 @@ export function DoctorProfileClient({ doctorId }: { doctorId: string }) {
                             </span>
                             <span className="flex items-center gap-2">
                               <span className="rounded-md bg-surface px-2 py-0.5 text-[10px] font-medium uppercase text-muted border border-border">
-                                {slot.mode}
+                                {formatMode(slot.mode)}
                               </span>
                               <span className="font-semibold text-primary">
                                 {formatBdt(slot.fee)}
@@ -544,7 +544,7 @@ export function DoctorProfileClient({ doctorId }: { doctorId: string }) {
                     </strong>
                   </span>
                   <Badge variant="secondary" className="uppercase">
-                    {selectedSlot.mode}
+                    {formatMode(selectedSlot.mode)}
                   </Badge>
                 </div>
                 <div className="flex items-center justify-between pt-1 text-sm font-semibold">

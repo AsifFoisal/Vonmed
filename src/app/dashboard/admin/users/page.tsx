@@ -127,7 +127,7 @@ export default function AdminUsersPage() {
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border bg-surface">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="responsive-table w-full text-left text-sm">
               <thead className="border-b border-border bg-background/60 text-xs uppercase text-muted">
                 <tr>
                   <th className="px-4 py-3 font-semibold">User</th>
@@ -144,7 +144,7 @@ export default function AdminUsersPage() {
                   const isSelf = u._id === currentUser?._id;
                   return (
                     <tr key={u._id}>
-                      <td className="px-4 py-3">
+                      <td data-label="User" className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <Avatar className="h-9 w-9">
                             <AvatarImage src={u.image} alt={u.name} />
@@ -161,7 +161,7 @@ export default function AdminUsersPage() {
                         </div>
                       </td>
 
-                      <td className="px-4 py-3">
+                      <td data-label="Role" className="px-4 py-3">
                         {isSelf ? (
                           <Tooltip>
                             <TooltipTrigger asChild>
@@ -204,7 +204,7 @@ export default function AdminUsersPage() {
                         )}
                       </td>
 
-                      <td className="px-4 py-3">
+                      <td data-label="Status" className="px-4 py-3">
                         {u.isSuspended ? (
                           <Badge variant="danger">Suspended</Badge>
                         ) : (
@@ -212,7 +212,7 @@ export default function AdminUsersPage() {
                         )}
                       </td>
 
-                      <td className="px-4 py-3 text-xs text-muted">
+                      <td data-label="Joined" className="px-4 py-3 text-xs text-muted">
                         {u.createdAt
                           ? formatDateDisplay(
                               u.createdAt.slice(0, 10),
@@ -221,7 +221,7 @@ export default function AdminUsersPage() {
                           : "—"}
                       </td>
 
-                      <td className="px-4 py-3 text-right">
+                      <td data-label="Suspended" className="px-4 py-3 text-right">
                         {isSelf ? (
                           <Tooltip>
                             <TooltipTrigger asChild>

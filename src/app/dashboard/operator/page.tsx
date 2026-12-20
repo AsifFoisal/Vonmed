@@ -176,7 +176,7 @@ export default function OperatorOverviewPage() {
               </p>
             ) : (
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-left text-sm">
+                <table className="responsive-table w-full text-left text-sm">
                   <thead className="text-xs uppercase text-muted">
                     <tr>
                       <th className="py-2 pr-4">Ref</th>
@@ -189,19 +189,19 @@ export default function OperatorOverviewPage() {
                   <tbody className="divide-y divide-border">
                     {data.recentPayments.map((p) => (
                       <tr key={p._id}>
-                        <td className="py-3 pr-4 font-mono text-xs">
+                        <td data-label="Ref" className="py-3 pr-4 font-mono text-xs">
                           {p.bookingRef}
                         </td>
-                        <td className="py-3 pr-4 font-medium">
+                        <td data-label="Patient" className="py-3 pr-4 font-medium">
                           {p.patient?.name || "Patient"}
                         </td>
-                        <td className="py-3 pr-4 text-xs text-muted">
+                        <td data-label="Slot Date" className="py-3 pr-4 text-xs text-muted">
                           {formatDateDisplay(p.appointment?.date, "dd MMM yyyy")}
                         </td>
-                        <td className="py-3 pr-4 font-semibold">
+                        <td data-label="Amount" className="py-3 pr-4 font-semibold">
                           {formatBdt(p.amount)}
                         </td>
-                        <td className="py-3">
+                        <td data-label="Status" className="py-3">
                           <Badge className={getStatusBadgeClasses(p.status)}>
                             {p.status}
                           </Badge>

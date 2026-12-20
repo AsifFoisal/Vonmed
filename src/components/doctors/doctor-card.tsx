@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn, formatBdt, formatDateDisplay } from "@/lib/utils";
+import { cn, formatBdt, formatDateDisplay, formatMode } from "@/lib/utils";
 import type { DoctorCard as DoctorCardType } from "@/types/vonmed";
 
 interface DoctorCardProps {
@@ -127,7 +127,7 @@ export function DoctorCard({
               {doctor.nextAvailableSlot.startTime}
             </span>
             <span className="shrink-0 rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
-              {doctor.nextAvailableSlot.mode}
+              {formatMode(doctor.nextAvailableSlot.mode)}
             </span>
           </div>
         ) : (

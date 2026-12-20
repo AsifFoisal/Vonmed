@@ -150,7 +150,7 @@ export default function AdminDepartmentsPage() {
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border bg-surface">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="responsive-table w-full text-left text-sm">
               <thead className="border-b border-border bg-background/60 text-xs uppercase text-muted">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Department</th>
@@ -165,7 +165,7 @@ export default function AdminDepartmentsPage() {
               <tbody className="divide-y divide-border">
                 {departments.map((dept) => (
                   <tr key={dept._id}>
-                    <td className="px-4 py-3">
+                    <td data-label="Department" className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                           <DepartmentIcon name={dept.icon} className="h-4 w-4" />
@@ -180,18 +180,18 @@ export default function AdminDepartmentsPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-muted">
+                    <td data-label="Slug" className="px-4 py-3 font-mono text-xs text-muted">
                       {dept.slug}
                     </td>
-                    <td className="px-4 py-3 text-sm font-medium">
+                    <td data-label="Specialists" className="px-4 py-3 text-sm font-medium">
                       {dept.doctorCount ?? 0}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Status" className="px-4 py-3">
                       <Badge variant={dept.isActive ? "success" : "outline"}>
                         {dept.isActive ? "Active" : "Inactive"}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td data-label="Actions" className="px-4 py-3 text-right">
                       <div className="inline-flex items-center gap-2">
                         <Button
                           size="sm"

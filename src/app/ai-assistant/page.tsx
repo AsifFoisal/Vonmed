@@ -117,6 +117,9 @@ export default function AiAssistantPage() {
   const [input, setInput] = useState("");
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const idCounterRef = useRef(0);
+  const lastHistoryRef = useRef<
+    { role: "user" | "assistant"; content: string }[]
+  >([]);
 
   useEffect(() => {
     scrollEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -145,7 +148,12 @@ export default function AiAssistantPage() {
       ]);
     },
     onError: (err: Error) => {
-      toast.error(err.message || "AI triage failed. Please try again.");
+      toast.error(err.message || "AI triage failed. Please try again.", {
+        action: {
+          label: "Retry",
+          onClick: () => chatMutation.mutate(lastHistoryRef.current),
+        },
+      });
     },
   });
 
@@ -168,6 +176,7 @@ export default function AiAssistantPage() {
       .filter((m) => m.id !== "welcome")
       .map((m) => ({ role: m.role, content: m.content }));
 
+    lastHistoryRef.current = apiHistory;
     chatMutation.mutate(apiHistory);
   };
 
@@ -181,6 +190,7 @@ export default function AiAssistantPage() {
   const resetChat = () => {
     setMessages([WELCOME_MESSAGE]);
     setInput("");
+    lastHistoryRef.current = [];
   };
 
   return (

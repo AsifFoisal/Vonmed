@@ -34,7 +34,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { formatBdt, formatDateDisplay, getStatusBadgeClasses } from "@/lib/utils";
+import { formatBdt, formatDateDisplay, formatMode, getStatusBadgeClasses } from "@/lib/utils";
 import type { Appointment } from "@/types/vonmed";
 
 export default function CheckoutPage() {
@@ -76,7 +76,12 @@ export default function CheckoutPage() {
       window.location.assign(res.gatewayUrl);
     },
     onError: (err: Error) => {
-      toast.error(err.message || "Could not initialize payment.");
+      toast.error(err.message || "Could not initialize payment.", {
+        action: {
+          label: "Retry",
+          onClick: () => payMutation.mutate(),
+        },
+      });
     },
   });
 
@@ -161,7 +166,7 @@ export default function CheckoutPage() {
                     <Clock className="h-4 w-4 text-primary" />
                     <span>
                       {appointment.startTime} – {appointment.endTime} (
-                      <span className="capitalize">{appointment.mode}</span>)
+                      <span className="capitalize">{formatMode(appointment.mode)}</span>)
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-muted">

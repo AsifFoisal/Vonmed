@@ -40,7 +40,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { cn, formatBdt, formatDateDisplay, getStatusBadgeClasses } from "@/lib/utils";
+import { cn, formatBdt, formatDateDisplay, formatMode, getStatusBadgeClasses } from "@/lib/utils";
 import type { Appointment, PaginationMeta } from "@/types/vonmed";
 
 export default function PatientAppointmentsPage() {
@@ -211,7 +211,7 @@ export default function PatientAppointmentsPage() {
                     {apt.paymentStatus}
                   </Badge>
                   <span className="rounded-md border border-border bg-background px-2 py-0.5 text-[11px] font-medium uppercase text-muted">
-                    {apt.mode}
+                    {formatMode(apt.mode)}
                   </span>
                 </div>
 

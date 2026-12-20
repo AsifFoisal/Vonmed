@@ -36,7 +36,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { formatBdt, formatDateDisplay, getStatusBadgeClasses } from "@/lib/utils";
+import { formatBdt, formatDateDisplay, formatMode, getStatusBadgeClasses } from "@/lib/utils";
 import type {
   Appointment,
   PaginationMeta,
@@ -195,7 +195,7 @@ function ConsultDrawerBody({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs text-muted">
             {formatDateDisplay(activeApt.date)} • {activeApt.startTime} –{" "}
-            {activeApt.endTime} ({activeApt.mode})
+            {activeApt.endTime} ({formatMode(activeApt.mode)})
           </span>
           <Badge className={getStatusBadgeClasses(activeApt.status)}>
             {activeApt.status}
@@ -711,7 +711,7 @@ export default function OperatorPatientsQueuePage() {
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border bg-surface">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="responsive-table w-full text-left text-sm">
               <thead className="border-b border-border bg-background/60 text-xs uppercase text-muted">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Patient</th>
@@ -729,7 +729,7 @@ export default function OperatorPatientsQueuePage() {
                     onClick={() => setActiveId(apt._id)}
                     className="cursor-pointer transition-colors hover:bg-elevated/35"
                   >
-                    <td className="px-4 py-3">
+                    <td data-label="Patient" className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <Avatar className="h-9 w-9">
                           <AvatarImage
@@ -750,7 +750,7 @@ export default function OperatorPatientsQueuePage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-xs">
+                    <td data-label="Schedule" className="px-4 py-3 text-xs">
                       <p className="font-medium text-foreground">
                         {formatDateDisplay(apt.date, "dd MMM yyyy")}
                       </p>
@@ -758,23 +758,23 @@ export default function OperatorPatientsQueuePage() {
                         {apt.startTime} – {apt.endTime}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-xs">
-                      <span className="capitalize font-medium">{apt.mode}</span>
+                    <td data-label="Mode / Fee" className="px-4 py-3 text-xs">
+                      <span className="capitalize font-medium">{formatMode(apt.mode)}</span>
                       <p className="text-muted">
                         {formatBdt(apt.fee)} • {apt.paymentStatus}
                       </p>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Status" className="px-4 py-3">
                       <Badge className={getStatusBadgeClasses(apt.status)}>
                         {apt.status}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Attendance" className="px-4 py-3">
                       <Badge variant="outline" className="capitalize">
                         {apt.attendance}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td data-label="Action" className="px-4 py-3 text-right">
                       <Button size="sm" variant="outline">
                         Manage
                       </Button>

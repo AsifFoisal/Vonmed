@@ -12,6 +12,12 @@ export function formatBdt(amount: number | undefined | null): string {
   return `৳${val.toLocaleString("en-BD")}`;
 }
 
+export function formatMode(mode?: string | null): string {
+  if (mode === "in-person") return "In-Person";
+  if (mode === "online") return "Online";
+  return mode || "—";
+}
+
 export function getRoleDashboardPath(role?: Role | string): string {
   switch (role) {
     case "admin":

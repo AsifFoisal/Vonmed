@@ -45,7 +45,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { cn, formatBdt, formatDateDisplay } from "@/lib/utils";
+import { cn, formatBdt, formatDateDisplay, formatMode } from "@/lib/utils";
 import type { Slot } from "@/types/vonmed";
 
 function addDaysYmd(days: number): string {
@@ -304,7 +304,7 @@ export default function OperatorSchedulePage() {
                   {slot.startTime} – {slot.endTime}
                 </div>
                 <Badge variant="secondary" className="uppercase">
-                  {slot.mode}
+                  {formatMode(slot.mode)}
                 </Badge>
                 <span className="font-display text-sm font-bold text-primary">
                   {formatBdt(slot.fee)}
