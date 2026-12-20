@@ -12,6 +12,7 @@ import {
   Loader2,
   Ban,
   RotateCcw,
+  FileText,
 } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
@@ -34,6 +35,39 @@ import {
 } from "@/components/ui/dialog";
 import { formatDateDisplay, getStatusBadgeClasses } from "@/lib/utils";
 import type { AdminDoctor, PaginationMeta } from "@/types/vonmed";
+
+function LicensePreview({ url, name }: { url: string; name: string }) {
+  const [failed, setFailed] = useState(false);
+  const isPdf = /\.pdf(?:$|[?#])/i.test(url);
+
+  if (!url || failed || isPdf) {
+    return (
+      <div className="flex aspect-[14/9] w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-4 text-center">
+        <FileText className="h-7 w-7 text-primary" />
+        <p className="text-xs font-semibold text-foreground">
+          {isPdf
+            ? "PDF certificate attached"
+            : "Certificate preview unavailable"}
+        </p>
+        <p className="text-[11px] text-muted">
+          Use &ldquo;Open full&rdquo; to inspect the license document.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex aspect-[14/9] w-full items-center justify-center overflow-hidden rounded-lg border border-border bg-[#e9e2d2]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={url}
+        alt={`${name} license certificate`}
+        onError={() => setFailed(true)}
+        className="h-full w-full object-contain"
+      />
+    </div>
+  );
+}
 
 export default function AdminDoctorsPage() {
   const queryClient = useQueryClient();
@@ -383,14 +417,11 @@ export default function AdminDoctorsPage() {
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>
-                  <div className="overflow-hidden rounded-lg border border-border bg-surface">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={doc.doctorProfile.licenseDocumentUrl}
-                      alt={`${doc.name} license certificate`}
-                      className="h-36 w-full object-cover"
-                    />
-                  </div>
+                  <LicensePreview
+                    key={doc.doctorProfile.licenseDocumentUrl}
+                    url={doc.doctorProfile.licenseDocumentUrl}
+                    name={doc.name}
+                  />
                 </div>
               </div>
             </article>
