@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ShieldAlert, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/providers/auth-provider";
 import { Button } from "@/components/ui/button";
-import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getRoleDashboardPath } from "@/lib/utils";
 import type { Role } from "@/types/vonmed";
 
@@ -28,11 +28,13 @@ export function RoleGuard({ allowedRoles, children }: RoleGuardProps) {
 
   if (loading) {
     return (
-      <div className="p-6">
-        <VonmedLoaderPanel
-          className="min-h-[60vh] border-0 bg-transparent"
-          label="Verifying your account"
-        />
+      <div className="space-y-6 p-6">
+        <div className="grid gap-4 md:grid-cols-3">
+          <Skeleton className="h-28 rounded-2xl" />
+          <Skeleton className="h-28 rounded-2xl" />
+          <Skeleton className="h-28 rounded-2xl" />
+        </div>
+        <Skeleton className="h-80 rounded-2xl" />
       </div>
     );
   }

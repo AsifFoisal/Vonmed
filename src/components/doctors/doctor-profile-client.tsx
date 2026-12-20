@@ -27,7 +27,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Dialog,
@@ -186,10 +186,11 @@ export function DoctorProfileClient({ doctorId }: { doctorId: string }) {
   if (docLoading) {
     return (
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-        <VonmedLoaderPanel
-          className="min-h-[60vh] border-0 bg-transparent"
-          label="Loading specialist profile"
-        />
+        <Skeleton className="mb-6 h-6 w-60" />
+        <div className="grid gap-8 lg:grid-cols-12">
+          <Skeleton className="h-96 rounded-2xl lg:col-span-8" />
+          <Skeleton className="h-96 rounded-2xl lg:col-span-4" />
+        </div>
       </main>
     );
   }
@@ -460,10 +461,10 @@ export function DoctorProfileClient({ doctorId }: { doctorId: string }) {
               </h2>
 
               {slotsLoading ? (
-                <VonmedLoaderPanel
-                  className="mt-3 min-h-[220px] border-border bg-background"
-                  label="Loading available slots"
-                />
+                <div className="mt-3 space-y-2.5">
+                  <Skeleton className="h-16 w-full rounded-xl" />
+                  <Skeleton className="h-16 w-full rounded-xl" />
+                </div>
               ) : groupedSlots.length === 0 ? (
                 <div className="mt-4 rounded-xl border border-border bg-background p-4 text-center text-xs text-muted">
                   No open consultation slots available in the next 14 days.

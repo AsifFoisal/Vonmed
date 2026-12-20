@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import { getRoleDashboardPath } from "@/lib/utils";
-import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DashboardRedirectPage() {
   const { user, loading } = useAuth();
@@ -20,11 +20,13 @@ export default function DashboardRedirectPage() {
   }, [user, loading, router]);
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-5xl items-center justify-center px-4 py-8">
-      <VonmedLoaderPanel
-        className="min-h-[50vh] w-full max-w-md border-0 bg-transparent"
-        label="Opening your dashboard"
-      />
+    <div className="mx-auto max-w-5xl space-y-6 p-8">
+      <Skeleton className="h-12 w-56 rounded-xl" />
+      <div className="grid gap-4 md:grid-cols-3">
+        <Skeleton className="h-32 rounded-2xl" />
+        <Skeleton className="h-32 rounded-2xl" />
+        <Skeleton className="h-32 rounded-2xl" />
+      </div>
     </div>
   );
 }

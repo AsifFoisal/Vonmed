@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -331,10 +331,11 @@ export function DoctorsDirectory() {
           </div>
 
           {isLoading ? (
-            <VonmedLoaderPanel
-              className="min-h-[420px]"
-              label="Loading specialists"
-            />
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <Skeleton key={idx} className="h-80 rounded-2xl" />
+              ))}
+            </div>
           ) : isError ? (
             <div className="rounded-2xl border border-border bg-surface p-10 text-center">
               <p className="text-sm text-muted">

@@ -21,7 +21,7 @@ import { Footer } from "@/components/layout/footer";
 import { RoleGuard } from "@/components/auth/role-guard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import {
   AlertDialog,
@@ -115,10 +115,7 @@ export default function CheckoutPage() {
           </Button>
 
           {isLoading ? (
-            <VonmedLoaderPanel
-              className="min-h-[380px]"
-              label="Loading checkout"
-            />
+            <Skeleton className="h-96 rounded-2xl" />
           ) : isError || !appointment ? (
             <div className="rounded-2xl border border-border bg-surface p-8 text-center">
               <h1 className="font-display text-xl font-bold text-foreground">

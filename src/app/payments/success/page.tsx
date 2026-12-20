@@ -18,7 +18,7 @@ import { apiFetch, downloadPdfBlob } from "@/lib/api";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
-import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatBdt, formatDateDisplay } from "@/lib/utils";
 import type { Appointment } from "@/types/vonmed";
 
@@ -61,10 +61,7 @@ function PaymentSuccessContent() {
   if (isLoading) {
     return (
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-16">
-        <VonmedLoaderPanel
-          className="min-h-[360px]"
-          label="Confirming your payment"
-        />
+        <Skeleton className="h-80 rounded-3xl" />
       </main>
     );
   }

@@ -2,7 +2,7 @@ import React, { Suspense } from "react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { DoctorsDirectory } from "@/components/doctors/doctors-directory";
-import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata = createPageMetadata({
@@ -19,10 +19,12 @@ export default function DoctorsPage() {
       <Suspense
         fallback={
           <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
-            <VonmedLoaderPanel
-              className="min-h-[420px] border-0 bg-transparent"
-              label="Loading specialists"
-            />
+            <Skeleton className="mb-8 h-24 w-full rounded-2xl" />
+            <div className="grid gap-6 md:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-80 rounded-2xl" />
+              ))}
+            </div>
           </main>
         }
       >

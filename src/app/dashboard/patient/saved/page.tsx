@@ -7,7 +7,7 @@ import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { DoctorCard } from "@/components/doctors/doctor-card";
 import type { DoctorCard as DoctorCardType } from "@/types/vonmed";
 
@@ -50,10 +50,10 @@ export default function PatientSavedSpecialistsPage() {
 
   if (isLoading) {
     return (
-      <VonmedLoaderPanel
-        className="min-h-[360px]"
-        label="Loading saved specialists"
-      />
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <Skeleton className="h-80 rounded-2xl" />
+        <Skeleton className="h-80 rounded-2xl" />
+      </div>
     );
   }
 
