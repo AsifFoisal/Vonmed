@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 function CancelContent() {
   const sp = useSearchParams();
   const appointmentId = sp.get("appointmentId") || "";
-  const tranId = sp.get("tran_id") || "";
+  const refId = sp.get("tran_id") || sp.get("session_id") || "";
 
   useEffect(() => {
     toast.info("Payment was cancelled before completion.");
@@ -28,11 +28,11 @@ function CancelContent() {
           Payment Cancelled
         </h1>
         <p className="mt-2 text-sm text-muted">
-          You cancelled the SSLCommerz checkout session. No funds were charged.
+          You cancelled the Stripe Checkout session. No funds were charged.
         </p>
-        {tranId && (
+        {refId && (
           <p className="mt-4 rounded-xl bg-background px-3 py-2 font-mono text-xs text-muted">
-            Session Ref: {tranId}
+            Session Ref: {refId}
           </p>
         )}
         <div className="mt-6 flex flex-wrap justify-center gap-3">

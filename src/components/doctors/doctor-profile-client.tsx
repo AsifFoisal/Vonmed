@@ -506,8 +506,7 @@ export function DoctorProfileClient({ doctorId }: { doctorId: string }) {
             </div>
 
             <div className="mt-5 rounded-xl border border-primary/20 bg-elevated/40 p-3 text-xs leading-relaxed text-primary-deep dark:text-primary">
-              Payments are processed securely via SSLCommerz sandbox in this
-              demo.
+              Payments are processed securely via Stripe Checkout.
             </div>
           </div>
         </aside>

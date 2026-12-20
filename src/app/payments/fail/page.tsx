@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 function FailContent() {
   const sp = useSearchParams();
   const appointmentId = sp.get("appointmentId") || "";
-  const tranId = sp.get("tran_id") || "";
+  const refId = sp.get("tran_id") || sp.get("session_id") || "";
 
   useEffect(() => {
     toast.error("Payment was unsuccessful. You can retry checkout safely.");
@@ -28,12 +28,12 @@ function FailContent() {
           Payment Could Not Be Completed
         </h1>
         <p className="mt-2 text-sm text-muted">
-          The payment gateway declined or timed out this attempt. Your
-          appointment remains pending until paid.
+          Stripe declined or the checkout session timed out. Your appointment
+          remains pending until paid.
         </p>
-        {tranId && (
+        {refId && (
           <p className="mt-4 rounded-xl bg-background px-3 py-2 font-mono text-xs text-muted">
-            Reference: {tranId}
+            Reference: {refId}
           </p>
         )}
         <div className="mt-6 flex flex-wrap justify-center gap-3">

@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     template: "%s | Vonmed",
   },
   description:
-    "Book BMDC-verified Bangladeshi specialists online or in-person with live time slots, instant SSLCommerz checkout, AI triage guidance, and digital prescriptions.",
+    "Book BMDC-verified Bangladeshi specialists online or in-person with live time slots, instant Stripe Checkout, AI triage guidance, and digital prescriptions.",
   openGraph: {
     title: "Vonmed — Next-Gen Telehealth & Specialist Care",
     description:

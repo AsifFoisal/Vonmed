@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useCallback, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
@@ -14,10 +14,12 @@ import {
   Eye,
   EyeOff,
   AlertCircle,
+  Upload,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/providers/auth-provider";
-import { ApiClientError } from "@/lib/api";
+import { apiFetch, ApiClientError } from "@/lib/api";
 import { getPostAuthPath } from "@/lib/auth-redirect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,18 +66,6 @@ const registerSchema = z
       .min(1, "Please confirm your password")
       .max(128, "Password is too long"),
     role: z.enum(["user", "operator"]),
-    image: z
-      .string()
-      .trim()
-      .optional()
-      .refine(
-        (v) =>
-          !v ||
-          v.startsWith("http://") ||
-          v.startsWith("https://") ||
-          v.startsWith("/"),
-        "Enter a valid image URL starting with https:// or /"
-      ),
   })
   .refine((d) => d.password === d.confirmPassword, {
     message: "Passwords do not match",
@@ -107,6 +97,10 @@ function RegisterFormInner() {
   const [showPass, setShowPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const {
     register,
@@ -119,14 +113,45 @@ function RegisterFormInner() {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       role: "user",
-      image: "",
     },
   });
 
   const role = useWatch({ control, name: "role" }) ?? "user";
   const passwordValue = useWatch({ control, name: "password" }) || "";
-  const imageValue = useWatch({ control, name: "image" }) || "";
   const nameValue = useWatch({ control, name: "name" }) || "";
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    };
+  }, [avatarPreview]);
+
+  const handleAvatarSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setAvatarError("Only JPG, PNG or WebP images are allowed.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarError("Image must be 5 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
+    setAvatarError(null);
+    setAvatarFile(file);
+    setAvatarPreview(URL.createObjectURL(file));
+  };
+
+  const handleRemoveAvatar = () => {
+    setAvatarFile(null);
+    setAvatarPreview("");
+    setAvatarError(null);
+    if (avatarInputRef.current) avatarInputRef.current.value = "";
+  };
 
   const rules = [
     { label: "6+ characters", ok: passwordValue.length >= 6 },
@@ -145,14 +170,41 @@ function RegisterFormInner() {
 
   const onSubmit = async (vals: RegisterFormValues) => {
     setServerError(null);
+    setAvatarError(null);
     setSubmitting(true);
     try {
+      let uploadedImageUrl: string | undefined;
+      if (avatarFile) {
+        const formData = new FormData();
+        formData.append("image", avatarFile);
+        try {
+          const uploaded = await apiFetch<{ url: string }>(
+            "/uploads/signup-avatar",
+            {
+              method: "POST",
+              body: formData,
+              skipAuthRedirect: true,
+            }
+          );
+          uploadedImageUrl = uploaded.url;
+        } catch (uploadErr) {
+          const message =
+            uploadErr instanceof Error
+              ? uploadErr.message
+              : "Profile photo upload failed. Please try another image.";
+          setAvatarError(message);
+          setServerError(message);
+          toast.error(message);
+          return;
+        }
+      }
+
       const createdUser = await registerUser({
         name: vals.name,
         email: vals.email,
         password: vals.password,
         role: vals.role,
-        image: vals.image?.trim() || undefined,
+        image: uploadedImageUrl,
       });
       completeRedirect(createdUser);
     } catch (err) {
@@ -161,11 +213,7 @@ function RegisterFormInner() {
         toast.error(err.message);
         if (err.errors) {
           for (const fieldErr of err.errors) {
-            if (
-              ["name", "email", "password", "role", "image"].includes(
-                fieldErr.path
-              )
-            ) {
+            if (["name", "email", "password", "role"].includes(fieldErr.path)) {
               setError(fieldErr.path as keyof RegisterFormValues, {
                 message: fieldErr.message,
               });
@@ -342,26 +390,65 @@ function RegisterFormInner() {
         </div>
 
         <div>
-          <Label htmlFor="reg-image" className={authLabelClass}>
+          <Label htmlFor="reg-avatar" className={authLabelClass}>
             Profile photo <span className={authRequiredMarkClass}>(optional)</span>
           </Label>
           <div className="mt-2 flex items-center gap-3">
-            <Avatar className="h-10 w-10 shrink-0 border border-black/[0.06] dark:border-white/10">
-              <AvatarImage src={imageValue || undefined} alt="Avatar preview" />
-              <AvatarFallback className="text-[11px] font-semibold text-[#6b7280] dark:text-[#9aa8c2]">
-                {nameValue ? nameValue.slice(0, 2).toUpperCase() : "VM"}
-              </AvatarFallback>
-            </Avatar>
-            <Input
-              id="reg-image"
-              placeholder="Paste an image URL"
-              className="h-10 rounded-[10px] border-[#d7dce4] bg-white/80 text-[14px] text-[#14181f] placeholder:text-[#98a0ac] dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-[#66768f]"
-              {...register("image")}
+            <div className="relative">
+              <Avatar className="h-12 w-12 shrink-0 border border-black/[0.06] dark:border-white/10">
+                <AvatarImage
+                  src={avatarPreview || undefined}
+                  alt="Profile photo preview"
+                />
+                <AvatarFallback className="text-[12px] font-semibold text-[#6b7280] dark:text-[#9aa8c2]">
+                  {nameValue ? nameValue.slice(0, 2).toUpperCase() : "VM"}
+                </AvatarFallback>
+              </Avatar>
+              {submitting && avatarFile && (
+                <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45 text-white">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                </span>
+              )}
+            </div>
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <label
+                htmlFor="reg-avatar"
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border border-[#d7dce4] bg-white/80 px-3.5 text-[13px] font-medium text-[#14181f] transition-colors hover:bg-white focus-within:ring-2 focus-within:ring-[#2563eb]/30 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
+              >
+                <Upload className="h-4 w-4" />
+                {avatarFile ? "Change photo" : "Choose photo"}
+              </label>
+              {avatarFile && (
+                <button
+                  type="button"
+                  onClick={handleRemoveAvatar}
+                  disabled={submitting}
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-medium text-[#6b7280] transition-colors hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/30 disabled:cursor-not-allowed disabled:opacity-60 dark:text-[#9aa8c2]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Remove
+                </button>
+              )}
+            </div>
+            <input
+              ref={avatarInputRef}
+              id="reg-avatar"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
+              onChange={handleAvatarSelect}
+              disabled={submitting}
             />
           </div>
-          {errors.image && (
-            <p className="mt-1.5 text-xs text-danger">{errors.image.message}</p>
-          )}
+          <p
+            className={cn(
+              "mt-1.5 text-xs",
+              avatarError ? "text-danger" : "text-[#6b7280] dark:text-[#9aa8c2]"
+            )}
+          >
+            {avatarError ??
+              "JPG, PNG or WebP, up to 5 MB. Uploaded securely via ImgBB."}
+          </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

@@ -208,6 +208,9 @@ export default function CheckoutPage() {
                         {formatBdt(appointment.fee)}
                       </span>
                     </div>
+                    <p className="text-[11px] text-muted">
+                      Billed in USD by Stripe at the current conversion rate.
+                    </p>
                   </div>
                 </div>
 
@@ -228,7 +231,7 @@ export default function CheckoutPage() {
                     ) : (
                       <CreditCard className="h-4 w-4" />
                     )}
-                    Pay {formatBdt(appointment.fee)} with SSLCommerz
+                    Pay {formatBdt(appointment.fee)} with Stripe
                   </Button>
 
                   {appointment.status === "pending" && (
@@ -274,7 +277,7 @@ export default function CheckoutPage() {
 
                   <p className="flex items-center justify-center gap-1.5 pt-2 text-[11px] text-muted">
                     <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                    256-bit SSLCommerz Sandbox Checkout
+                    Secure checkout powered by Stripe
                   </p>
                 </div>
               </section>

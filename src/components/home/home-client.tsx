@@ -60,9 +60,9 @@ const STEPS = [
   },
   {
     step: "03",
-    title: "Instant SSLCommerz Pay",
+    title: "Instant Stripe Checkout",
     description:
-      "Confirm your booking immediately with secure BDT payment and receive a verified PDF receipt.",
+      "Confirm your booking immediately with secure card payment via Stripe and receive a verified PDF receipt.",
     icon: CreditCard,
   },
   {
