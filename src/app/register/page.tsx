@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { Suspense, useCallback, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { useAuth } from "@/providers/auth-provider";
 import { ApiClientError } from "@/lib/api";
+import { getPostAuthPath } from "@/lib/auth-redirect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,7 +38,8 @@ import {
   authRequiredMarkClass,
   authSubheadingClass,
 } from "@/components/auth/auth-ui";
-import { cn, getRoleDashboardPath } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import type { AuthUser } from "@/types/vonmed";
 
 const registerSchema = z
   .object({
@@ -86,17 +88,21 @@ const ROLE_OPTIONS = [
   {
     value: "user" as const,
     label: "Patient",
+    description: "Book consultations, view records & manage visits.",
     icon: UserIcon,
   },
   {
     value: "operator" as const,
-    label: "Doctor",
+    label: "Doctor-Operator",
+    description: "Run your schedule, patient queue & prescriptions.",
     icon: Stethoscope,
   },
 ];
 
-export default function RegisterPage() {
+function RegisterFormInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl");
   const { register: registerUser, googleLogin } = useAuth();
   const [showPass, setShowPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -128,6 +134,15 @@ export default function RegisterPage() {
     { label: "One lowercase", ok: /[a-z]/.test(passwordValue) },
   ];
 
+  const completeRedirect = useCallback(
+    (signedInUser: AuthUser) => {
+      const firstName = signedInUser.name.split(" ")[0];
+      toast.success(`Welcome to Vonmed, ${firstName}!`);
+      router.replace(getPostAuthPath(callbackUrl, signedInUser));
+    },
+    [callbackUrl, router]
+  );
+
   const onSubmit = async (vals: RegisterFormValues) => {
     setServerError(null);
     setSubmitting(true);
@@ -139,8 +154,7 @@ export default function RegisterPage() {
         role: vals.role,
         image: vals.image?.trim() || undefined,
       });
-      toast.success(`Welcome to Vonmed, ${createdUser.name.split(" ")[0]}!`);
-      router.replace(getRoleDashboardPath(createdUser.role));
+      completeRedirect(createdUser);
     } catch (err) {
       if (err instanceof ApiClientError) {
         setServerError(err.message);
@@ -172,8 +186,7 @@ export default function RegisterPage() {
       setSubmitting(true);
       try {
         const u = await googleLogin(credential, role);
-        toast.success(`Welcome to Vonmed, ${u.name.split(" ")[0]}!`);
-        router.replace(getRoleDashboardPath(u.role));
+        completeRedirect(u);
       } catch (err) {
         const msg =
           err instanceof Error ? err.message : "Google Sign-In failed.";
@@ -183,8 +196,12 @@ export default function RegisterPage() {
         setSubmitting(false);
       }
     },
-    [googleLogin, role, router]
+    [completeRedirect, googleLogin, role]
   );
+
+  const loginHref = callbackUrl
+    ? `/login?callbackUrl=${encodeURIComponent(callbackUrl)}`
+    : "/login";
 
   return (
     <AuthShell mode="register" contentClassName="max-w-[440px]">
@@ -204,32 +221,81 @@ export default function RegisterPage() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-3.5">
         <div>
-          <span className={authLabelClass}>I am a</span>
-          <div className="mt-2 grid grid-cols-2 gap-2 rounded-[10px] border border-[#d7dce4] bg-white/60 p-1 dark:border-white/10 dark:bg-white/[0.03]">
+          <span id="reg-role-label" className={authLabelClass}>
+            I am a
+          </span>
+          <div
+            role="radiogroup"
+            aria-labelledby="reg-role-label"
+            className="mt-2 grid grid-cols-2 gap-2.5"
+          >
             {ROLE_OPTIONS.map((option) => {
               const Icon = option.icon;
               const active = role === option.value;
               return (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() =>
-                    setValue("role", option.value, { shouldValidate: true })
-                  }
-                  aria-pressed={active}
-                  className={cn(
-                    "flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[7px] text-[13px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/30",
-                    active
-                      ? "bg-white text-[#12151a] shadow-[0_1px_2px_rgba(16,24,40,0.08)] dark:bg-white/10 dark:text-white"
-                      : "text-[#6b7280] hover:text-[#343b45] dark:text-[#8b99ae] dark:hover:text-white"
-                  )}
-                >
-                  <Icon className="h-4 w-4" />
-                  {option.label}
-                </button>
+                <label key={option.value} className="relative block cursor-pointer">
+                  <input
+                    type="radio"
+                    name="role"
+                    value={option.value}
+                    checked={active}
+                    onChange={() =>
+                      setValue("role", option.value, { shouldValidate: true })
+                    }
+                    className="peer sr-only"
+                  />
+                  <span
+                    className={cn(
+                      "flex h-full flex-col gap-1 rounded-[12px] border p-3 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-[#2563eb]/30",
+                      active
+                        ? "border-[#2563eb] bg-[#2563eb]/[0.06] shadow-[0_4px_14px_-6px_rgba(37,99,235,0.45)] dark:border-[#6ea8ff] dark:bg-[#2563eb]/15"
+                        : "border-[#d7dce4] bg-white/60 hover:border-[#b9c2ce] dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/20"
+                    )}
+                  >
+                    <span className="flex items-center justify-between gap-2">
+                      <span
+                        className={cn(
+                          "flex items-center gap-2 text-[13px] font-semibold",
+                          active
+                            ? "text-[#12151a] dark:text-white"
+                            : "text-[#343b45] dark:text-[#c6d0df]"
+                        )}
+                      >
+                        <Icon
+                          className={cn(
+                            "h-4 w-4",
+                            active
+                              ? "text-[#2563eb] dark:text-[#7db4ff]"
+                              : "text-[#7a8492] dark:text-[#8b99ae]"
+                          )}
+                        />
+                        {option.label}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors",
+                          active
+                            ? "border-[#2563eb] bg-[#2563eb] text-white dark:border-[#6ea8ff] dark:bg-[#6ea8ff] dark:text-[#04142e]"
+                            : "border-[#c5ccd6] bg-transparent dark:border-[#3b4a60]"
+                        )}
+                      >
+                        {active && (
+                          <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                        )}
+                      </span>
+                    </span>
+                    <span className="text-[11.5px] leading-snug text-[#6b7280] dark:text-[#8b99ae]">
+                      {option.description}
+                    </span>
+                  </span>
+                </label>
               );
             })}
           </div>
+          {errors.role && (
+            <p className="mt-1.5 text-xs text-danger">{errors.role.message}</p>
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -405,7 +471,7 @@ export default function RegisterPage() {
 
       <p className={`mt-5 text-center ${authMutedTextClass}`}>
         Already have an account?{" "}
-        <Link href="/login" className={authLinkClass}>
+        <Link href={loginHref} className={authLinkClass}>
           Sign in
         </Link>
       </p>
@@ -415,5 +481,19 @@ export default function RegisterPage() {
         privacy policy.
       </p>
     </AuthShell>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <AuthShell mode="register" contentClassName="max-w-[440px]">
+          <div className="h-[680px]" />
+        </AuthShell>
+      }
+    >
+      <RegisterFormInner />
+    </Suspense>
   );
 }

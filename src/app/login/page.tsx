@@ -28,7 +28,7 @@ import {
   authRequiredMarkClass,
   authSubheadingClass,
 } from "@/components/auth/auth-ui";
-import { getRoleDashboardPath } from "@/lib/utils";
+import { getPostAuthPath } from "@/lib/auth-redirect";
 import type { AuthUser } from "@/types/vonmed";
 
 const REMEMBERED_EMAIL_KEY = "vonmed:remembered-email";
@@ -49,18 +49,6 @@ const loginSchema = z.object({
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
-
-function isCompatibleCallback(callbackUrl: string | null, user: AuthUser): boolean {
-  if (!callbackUrl || !callbackUrl.startsWith("/")) return false;
-  if (callbackUrl.startsWith("/dashboard/admin") && user.role !== "admin")
-    return false;
-  if (callbackUrl.startsWith("/dashboard/operator") && user.role !== "operator")
-    return false;
-  if (callbackUrl.startsWith("/dashboard/patient") && user.role !== "user")
-    return false;
-  if (callbackUrl.startsWith("/checkout") && user.role !== "user") return false;
-  return true;
-}
 
 function LoginFormInner() {
   const router = useRouter();
@@ -101,14 +89,14 @@ function LoginFormInner() {
     (signedInUser: AuthUser) => {
       const firstName = signedInUser.name.split(" ")[0];
       toast.success(`Welcome back, ${firstName}`);
-      if (isCompatibleCallback(callbackUrl, signedInUser)) {
-        router.replace(callbackUrl!);
-      } else {
-        router.replace(getRoleDashboardPath(signedInUser.role));
-      }
+      router.replace(getPostAuthPath(callbackUrl, signedInUser));
     },
     [callbackUrl, router]
   );
+
+  const registerHref = callbackUrl
+    ? `/register?callbackUrl=${encodeURIComponent(callbackUrl)}`
+    : "/register";
 
   const onSubmit = async (vals: LoginFormValues) => {
     setServerError(null);
@@ -264,7 +252,7 @@ function LoginFormInner() {
 
       <p className={`mt-5 text-center ${authMutedTextClass}`}>
         New to Vonmed?{" "}
-        <Link href="/register" className={authLinkClass}>
+        <Link href={registerHref} className={authLinkClass}>
           Create an account
         </Link>
       </p>
