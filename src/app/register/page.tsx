@@ -66,6 +66,15 @@ const registerSchema = z
       .min(1, "Please confirm your password")
       .max(128, "Password is too long"),
     role: z.enum(["user", "operator"]),
+    image: z
+      .string()
+      .trim()
+      .max(2048, "Image URL is too long")
+      .optional()
+      .refine(
+        (v) => !v || /^https?:\/\/[^\s]+$/i.test(v),
+        "Enter a valid image URL starting with http:// or https://"
+      ),
   })
   .refine((d) => d.password === d.confirmPassword, {
     message: "Passwords do not match",
@@ -113,12 +122,15 @@ function RegisterFormInner() {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       role: "user",
+      image: "",
     },
   });
 
   const role = useWatch({ control, name: "role" }) ?? "user";
   const passwordValue = useWatch({ control, name: "password" }) || "";
   const nameValue = useWatch({ control, name: "name" }) || "";
+  const imageUrlValue = useWatch({ control, name: "image" }) || "";
+  const imageField = register("image");
 
   useEffect(() => {
     return () => {
@@ -144,6 +156,17 @@ function RegisterFormInner() {
     setAvatarError(null);
     setAvatarFile(file);
     setAvatarPreview(URL.createObjectURL(file));
+    setValue("image", "", { shouldValidate: true });
+  };
+
+  const handleImageUrlChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    imageField.onChange(event);
+    if (event.target.value.trim()) {
+      setAvatarFile(null);
+      setAvatarPreview("");
+      setAvatarError(null);
+      if (avatarInputRef.current) avatarInputRef.current.value = "";
+    }
   };
 
   const handleRemoveAvatar = () => {
@@ -204,7 +227,7 @@ function RegisterFormInner() {
         email: vals.email,
         password: vals.password,
         role: vals.role,
-        image: uploadedImageUrl,
+        image: uploadedImageUrl ?? (vals.image?.trim() || undefined),
       });
       completeRedirect(createdUser);
     } catch (err) {
@@ -213,7 +236,11 @@ function RegisterFormInner() {
         toast.error(err.message);
         if (err.errors) {
           for (const fieldErr of err.errors) {
-            if (["name", "email", "password", "role"].includes(fieldErr.path)) {
+            if (
+              ["name", "email", "password", "role", "image"].includes(
+                fieldErr.path
+              )
+            ) {
               setError(fieldErr.path as keyof RegisterFormValues, {
                 message: fieldErr.message,
               });
@@ -397,7 +424,7 @@ function RegisterFormInner() {
             <div className="relative">
               <Avatar className="h-12 w-12 shrink-0 border border-black/[0.06] dark:border-white/10">
                 <AvatarImage
-                  src={avatarPreview || undefined}
+                  src={avatarPreview || imageUrlValue || undefined}
                   alt="Profile photo preview"
                 />
                 <AvatarFallback className="text-[12px] font-semibold text-[#6b7280] dark:text-[#9aa8c2]">
@@ -440,6 +467,25 @@ function RegisterFormInner() {
               disabled={submitting}
             />
           </div>
+
+          <Input
+            id="reg-image-url"
+            {...imageField}
+            onChange={handleImageUrlChange}
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={2048}
+            placeholder="Or paste an image URL (https://...)"
+            aria-label="Profile photo URL"
+            className={authInputClass}
+            disabled={submitting}
+          />
+          {errors.image && (
+            <p className="mt-1.5 text-xs text-danger">
+              {errors.image.message}
+            </p>
+          )}
+
           <p
             className={cn(
               "mt-1.5 text-xs",
@@ -447,7 +493,7 @@ function RegisterFormInner() {
             )}
           >
             {avatarError ??
-              "JPG, PNG or WebP, up to 5 MB. Uploaded securely via ImgBB."}
+              "Upload a JPG, PNG or WebP (max 5 MB) or paste a direct image URL."}
           </p>
         </div>
 
