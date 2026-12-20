@@ -7,6 +7,7 @@ import { QueryProvider } from "@/providers/query-provider";
 import { AuthProvider } from "@/providers/auth-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SiteBootLoader } from "@/components/brand/site-boot-loader";
+import { AiAssistantWidget } from "@/components/ai/ai-assistant-widget";
 import { getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <AuthProvider>
               <TooltipProvider delayDuration={200}>
                 {children}
+                <AiAssistantWidget />
                 <Toaster richColors position="top-right" closeButton />
               </TooltipProvider>
             </AuthProvider>
