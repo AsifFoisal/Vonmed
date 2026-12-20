@@ -8,12 +8,14 @@ The UI is built from the refreshed **Vonmed design system** and consumes the ext
 
 ## Live deployment
 
-| Item | Status |
+| Item | Value |
 | --- | --- |
-| Production URL | **Pending — not deployed yet** |
-| Repository remote | None configured locally |
+| Production URL | [`https://vonmed.vercel.app`](https://vonmed.vercel.app) |
+| Repository | [`AsifFoisal/Vonmed`](https://github.com/AsifFoisal/Vonmed) (`main` branch) |
+| Backend API | [`https://vonmed-server.vercel.app/api`](https://vonmed-server.vercel.app/api) (health: `/health`) |
+| Backend repository | [`AsifFoisal/Vonmed-Server`](https://github.com/AsifFoisal/Vonmed-Server) |
 
-The build is Vercel-ready, but this workspace has no Git remote, Vercel CLI/token or deployment credentials, so a live URL could not be created from here. See [Deploying to Vercel](#deploying-to-vercel) for the exact steps; replace this row with the production URL once the first deployment is done.
+Both apps are deployed on Vercel, with the backend connected to MongoDB Atlas and CORS allowed for `https://vonmed.vercel.app`. See [Deploying to Vercel](#deploying-to-vercel) for how the deployment is configured.
 
 ---
 
@@ -21,7 +23,7 @@ The build is Vercel-ready, but this workspace has no Git remote, Vercel CLI/toke
 
 ### Public & patient-facing
 
-- **Home** (`/`) — animated hero with specialty/location search, live platform stats, department grid, featured BMDC-verified specialists, how-it-works steps, rotating patient testimonials and emergency guidance (999 / 16263).
+- **Home** (`/`) — animated blue hero with a prominent specialty/department select (populated from `/departments`) + city search input that routes to `/doctors?department=<slug>&location=<city>`, secondary "Talk to AI Health Assistant" CTA, live platform stats, department grid, featured BMDC-verified specialists, how-it-works steps, rotating patient testimonials and emergency guidance (999 / 16263).
 - **Find doctors** (`/doctors`) — URL-synced filters for search, department, city, BDT fee range, sort order and verified-only toggle with server pagination; save/unsave specialists.
 - **Doctor profile** (`/doctors/[id]`) — profile, BMDC licence number, clinic, conditions treated, patient reviews, 14-day bookable slots grouped by date and a booking dialog with optional symptoms (≤500 chars) leading into checkout.
 - **Vonmed AI assistant** (`/ai-assistant`) — multi-turn triage chat sending the latest 12 messages to `POST /ai/chat`; renders urgency badges, emergency 999 escalation, recommended departments and bookable specialist cards.
@@ -29,7 +31,7 @@ The build is Vercel-ready, but this workspace has no Git remote, Vercel CLI/toke
 - **Checkout** (`/checkout/[appointmentId]`) — order summary, SSLCommerz sandbox notice, payment initialisation/redirect and pending-appointment cancellation that releases the slot.
 - **Payment results** (`/payments/success|fail|cancel`) — read the callback's `appointmentId` / `tran_id`, verify the appointment through the API, show downloadable PDF invoice and retry/contact actions.
 - **Profile** (`/profile`) — personal details, avatar upload via `POST /uploads`, password change, saved specialists for patients and professional credentials (department, BMDC licence, clinic, experience, fee, conditions treated) for operators.
-- **Login / Register** — email + password and Google Identity Services sign-in; demo account quick-fill; password checklist; patient or doctor-operator role selection.
+- **Login / Register** — email + password and Google Identity Services sign-in (GIS script loaded on demand); demo account quick-fill; password checklist; two selectable role cards (Patient / Doctor-Operator); `callbackUrl` is preserved from protected routes, forwarded between login/register and honoured after password or Google auth when the path is safe and role-compatible (otherwise falls back to the role dashboard).
 - **Patient dashboard** — overview KPIs and next appointment, upcoming/completed/cancelled appointment tabs (cancel with reason, review completed visits, downloadable invoice/prescription PDFs), payment history with receipts, saved specialists.
 
 ### Doctor / operator workspace (`/dashboard/operator`)
@@ -37,7 +39,7 @@ The build is Vercel-ready, but this workspace has no Git remote, Vercel CLI/toke
 - Practice overview with live analytics, monthly volume/revenue charts, average rating and recent patient payments.
 - Verification status banner reflecting admin review state.
 - **Schedule** — 7-day planner for the next 14 days; create/edit/delete slots with date, start/end time, fee and mode, with overlap/booking error surfacing from the API.
-- **Patients** — status/date-filtered queue; consultation drawer with patient visit history, attendance marking (`present`/`absent`), status workflow (`in-progress`, `completed`, `cancelled`), digital prescription builder (1–10 medications, advice ≤600 chars, notes ≤400 chars) and prescription PDF download.
+- **Patients** — status/date-filtered queue; consultation drawer with patient visit history, state-machine-aligned actions (`confirmed → in-progress`, `confirmed → cancelled` with a required reason, `in-progress → completed`), attendance marking (`present`/`absent`) restricted to `confirmed`/`in-progress`/`completed`, digital prescription builder restricted to `in-progress`/`completed` (1–10 medications, advice ≤600 chars, notes ≤400 chars) and prescription PDF download.
 - **Earnings** — net verified earnings, completion rate, rating, monthly revenue chart, monthly ledger and recent settlements.
 
 ### Admin console (`/dashboard/admin`)
@@ -54,7 +56,9 @@ The build is Vercel-ready, but this workspace has no Git remote, Vercel CLI/toke
 - JWT auth stored in `localStorage.vonmed_token` plus a JS-readable `vonmed_token` cookie.
 - Edge `middleware.ts` verifying HS256 JWTs with `jose` + `JWT_SECRET`; role routing; callback URL preservation; per-role layout guards via `RoleGuard`.
 - Automatic session-expiry handling on `401` and forced logout on `403` suspension.
-- Light/dark theme (`next-themes`) with the Vonmed royal-blue palette and Plus Jakarta Sans throughout.
+- Light/dark theme (`next-themes`) with the refreshed blue telehealth palette, `#E3EFFC` light canvas and Plus Jakarta Sans throughout.
+- Per-page metadata (titles, descriptions, canonical URLs, OpenGraph/Twitter cards) via server layouts and a shared helper; authenticated/transactional pages are `noindex`.
+- Recharts chart modules are dynamically imported (`next/dynamic`, client-only with skeleton fallbacks) on the operator overview/earnings and admin overview pages.
 - Route-level loading skeletons (`/`, `/doctors`, `/profile`, `/dashboard/*`), empty states, error states with retry, 404, route error boundary and global error boundary.
 - Responsive layouts with keyboard-navigable menus/dialogs, focus rings and reduced-motion support via `motion/react`'s `useReducedMotion`.
 - All user notifications use Sonner toasts — native `alert`/`confirm`/`prompt` are blocked by ESLint (`no-alert: error`).
@@ -87,13 +91,17 @@ The build is Vercel-ready, but this workspace has no Git remote, Vercel CLI/toke
 
 - Node.js **20.9+** (see `engines` in `package.json`)
 - npm
-- A running **Vonmed API** (Express + MongoDB + Cloudinary/ImgBB + SSLCommerz sandbox + AI provider). The API lives in the sibling `server/` directory of this milestone and is not included in this repository.
+- The **Vonmed API** (Express + MongoDB + ImgBB + Gemini + SSLCommerz + Google OAuth). The live API is at `https://vonmed-server.vercel.app/api`; the source lives in the sibling `server/` directory and at [`AsifFoisal/Vonmed-Server`](https://github.com/AsifFoisal/Vonmed-Server).
 
-### 1. Install dependencies
+### 1. Clone and install
 
 ```bash
+git clone https://github.com/AsifFoisal/Vonmed.git
+cd Vonmed
 npm install
 ```
+
+If you cloned the full milestone workspace, run these commands from the `nexmed/` directory. For local development you can also run the backend from `server/` (`npm install`, copy `.env.example` to `.env`, `npm run seed`, `npm run dev`).
 
 ### 2. Configure environment variables
 
@@ -111,7 +119,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Ensure the API is reachable at the URL in `NEXT_PUBLIC_API_URL` (default `http://localhost:5000/api`).
+Open [http://localhost:3000](http://localhost:3000). Ensure the API is reachable at the URL in `NEXT_PUBLIC_API_URL` (default `http://localhost:5000/api`; production `https://vonmed-server.vercel.app/api`).
 
 ### 4. Production check
 
@@ -191,7 +199,7 @@ The login screen also offers one-click quick-fill chips for these accounts.
    - signed-in user visiting `/login` or `/register` → redirect to their dashboard
 3. Each dashboard layout wraps its pages in `RoleGuard`, and `AuthProvider` keeps the cached user fresh via `GET /auth/me` (suspended users are signed out on refresh).
 4. API `401` responses clear the session and toast “Your session expired. Please sign in again.” A `403` suspension response logs the user out and notifies them once. Both are handled centrally in `AuthProvider`.
-5. Post-auth redirects are sanitised — only same-origin absolute paths are honoured, and role-incompatible callback URLs fall back to the user's own dashboard.
+5. Post-auth redirects are sanitised via `src/lib/auth-redirect.ts` — only same-origin absolute paths are honoured, and role-incompatible callback URLs (including `/dashboard/admin`, `/dashboard/operator`, `/dashboard/patient` for the wrong role and `/checkout` for non-patients) fall back to the user's own dashboard. Both login and register preserve `callbackUrl` across links and apply the same rule after password and Google auth.
 6. Next.js 16 emits a deprecation notice suggesting `proxy.ts`; `middleware.ts` is intentionally kept because the Vonmed security contract specifies that filename.
 
 ---
@@ -219,17 +227,18 @@ nexmed/
 ├─ src/
 │  ├─ middleware.ts               # jose HS256 JWT + role middleware
 │  ├─ app/
-│  │  ├─ layout.tsx               # Fonts, metadata, Theme/Query/Auth/Toaster providers
+│  │  ├─ layout.tsx               # Fonts, default metadata, Theme/Query/Auth/Toaster providers
 │  │  ├─ loading.tsx / error.tsx / global-error.tsx / not-found.tsx
-│  │  ├─ page.tsx                 # Home (Navbar + HomeClient + Footer)
-│  │  ├─ about/  contact/  ai-assistant/
+│  │  ├─ page.tsx                 # Home (Navbar + HomeClient + Footer) + page metadata
+│  │  ├─ about/  contact/  ai-assistant/   # server layouts export per-page metadata
 │  │  ├─ doctors/                 # Directory + loading + [id] profile
 │  │  ├─ checkout/[appointmentId]/
-│  │  ├─ payments/                # success, fail, cancel
-│  │  ├─ profile/                 # Profile + loading
-│  │  ├─ login/  register/
+│  │  ├─ payments/                # success, fail, cancel (+ metadata layouts)
+│  │  ├─ profile/                 # Profile + loading + metadata layout
+│  │  ├─ login/  register/        # Auth pages + metadata layouts
 │  │  └─ dashboard/
 │  │     ├─ page.tsx               # Role-based /dashboard redirect
+│  │     ├─ layout.tsx             # Dashboard metadata
 │  │     ├─ loading.tsx
 │  │     ├─ patient/              # Overview, appointments, payments, saved
 │  │     ├─ operator/             # Overview, schedule, patients, earnings
@@ -239,14 +248,14 @@ nexmed/
 │  │  ├─ ui/                      # Radix/shadcn-style primitives
 │  │  ├─ layout/                  # Navbar, Footer, ThemeToggle
 │  │  ├─ brand/                   # VonmedLogo
-│  │  ├─ home/                    # HomeClient (hero, departments, doctors, testimonials)
+│  │  ├─ home/                    # HomeClient (hero search, departments, doctors, testimonials)
 │  │  ├─ doctors/                 # DoctorCard, DoctorsDirectory, DoctorProfileClient
 │  │  ├─ departments/             # DepartmentIcon
-│  │  ├─ dashboard/               # DashboardShell
-│  │  ├─ auth/                    # RoleGuard, GoogleSignInButton
+│  │  ├─ dashboard/               # DashboardShell, dynamically imported charts
+│  │  ├─ auth/                    # AuthShell, RoleGuard, GoogleSignInButton
 │  │  └─ motion/                  # Motion primitives
 │  ├─ providers/                  # AuthProvider, QueryProvider, ThemeProvider
-│  ├─ lib/                        # api.ts, utils.ts
+│  ├─ lib/                        # api.ts, utils.ts, auth-redirect.ts, metadata.ts, site.ts
 │  └─ types/                      # vonmed.ts (API contract types)
 ```
 
@@ -256,8 +265,9 @@ Every route has a colocated `page.tsx`; loading states exist for the home, docto
 
 ## Design system
 
-- **Light theme:** canvas `#D9DADC`, surface `#FFFFFF`, elevated `#F6F7F9`, ink `#0D1117`, muted `#4B5563`, primary `#0066FF`, primary-deep `#0052CC`, accent `#A3C8FF`, coral `#FF6B57`.
-- **Dark theme:** background `#080D17`, surface `#0F1726`, elevated `#172033`, primary `#4D94FF`, primary-deep `#3B82F6`, accent `#A3C8FF`.
+- **Light theme:** canvas `#E3EFFC`, surface `#FFFFFF`, elevated `#F0F6FE`, border `#D6E4F5`, foreground `#0D1117`, muted `#4B5B72`, primary `#0066FF`, primary-deep `#0052CC`, accent `#A3C8FF`, coral `#FF6B57`.
+- **Dark theme:** background `#080D17`, surface `#0F1726`, elevated `#172033`, border `#243149`, foreground `#EEF3FF`, muted `#9AA8C2`, primary `#4D94FF`, primary-deep `#3B82F6`, accent `#A3C8FF`.
+- **Auth shell:** a reference-matched sky-blue gradient backdrop with an internal header, form card and dot artwork, shared by login and register.
 - **Typography:** Plus Jakarta Sans for both display and body text (`font-display` / `font-sans`), loaded with `next/font`.
 - **Primitives:** blue-tinted Tailwind v4 tokens (`bg-background`, `bg-surface`, `text-foreground`, `text-muted`, `border-border`, `bg-primary`, …) defined in `src/app/globals.css`, with pill buttons and the hero's blue glass-card treatment (`.hero-blue-card`, `.dept-pill`, `.hero-doctor-card`).
 - **Motion:** `motion/react` entrance/reveal helpers gate animations behind `useReducedMotion`; counts and reveals degrade gracefully when motion is reduced.
@@ -267,28 +277,23 @@ Every route has a colocated `page.tsx`; loading states exist for the home, docto
 
 ## Deploying to Vercel
 
-The project is Vercel-ready (`npm run build` passes). To publish it:
+The project is live on Vercel at [`https://vonmed.vercel.app`](https://vonmed.vercel.app) and connected to the [`AsifFoisal/Vonmed`](https://github.com/AsifFoisal/Vonmed) repository (`main` branch; framework preset: Next.js). To deploy a fresh copy:
 
-1. Create a Git repository (e.g. on GitHub) and push this project:
-   ```bash
-   git remote add origin https://github.com/<your-account>/vonmed.git
-   git push -u origin master
-   ```
-2. In Vercel, **Add New → Project** and import the repository (framework preset: Next.js; no build command overrides needed).
-3. Add these environment variables for **Production** and **Preview**:
-   - `NEXT_PUBLIC_API_URL` — deployed Vonmed API URL ending in `/api`
-   - `NEXT_PUBLIC_SITE_URL` — your Vercel production origin (e.g. `https://vonmed.vercel.app`)
+1. Fork or clone the repo and import it in Vercel with **Root Directory** set to the Node.js project root (`nexmed/` in this workspace, or the repository root once the frontend lives in its own repo).
+2. Add these environment variables for **Production** and **Preview**:
+   - `NEXT_PUBLIC_API_URL` — deployed Vonmed API URL ending in `/api` (live: `https://vonmed-server.vercel.app/api`)
+   - `NEXT_PUBLIC_SITE_URL` — the production origin (live: `https://vonmed.vercel.app`)
    - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` — optional; add the Vercel domain to the Google OAuth authorised JavaScript origins
    - `JWT_SECRET` — **exactly the same** HS256 secret configured on the backend
-4. Deploy. After the first deployment, copy the production URL into the [Live deployment](#live-deployment) table above.
-5. On the backend, allow the Vercel origin in CORS settings and set `NEXT_PUBLIC_SITE_URL` to the final domain so metadata and OpenGraph URLs resolve correctly.
+3. Deploy (`npm run build` runs automatically). Verify `/`, `/doctors`, `/login` and a protected route redirect against the production URL.
+4. On the backend, allow the frontend origin in `FRONTEND_URL` (CORS + payment redirects) and set `BACKEND_URL` to the API origin.
 
 ---
 
 ## Notes & limitations
 
-- A running Vonmed API backend is required for real data. It was not reachable from this workspace during development, so end-to-end flows against live data could not be executed here; all request/response payloads were reviewed against the sibling `server/` validators and serializers, and the client was verified with `npm run typecheck`, `npm run lint` and `npm run build`.
+- The client reads live data from the deployed Vonmed API at `https://vonmed-server.vercel.app/api` (health check verified; public stats, departments, doctors and featured doctors return seeded production data). Private dashboards, checkout and payment callbacks require a signed-in seeded account.
 - Google sign-in requires a valid `NEXT_PUBLIC_GOOGLE_CLIENT_ID`; otherwise the button explains that Google sign-in isn't configured.
-- Payments use the SSLCommerz sandbox only.
-- The AI assistant provides general health information and triage guidance, not diagnosis; emergency cases escalate to 999.
+- Payments currently use the SSLCommerz integration (sandbox by default) and the UI copy reflects SSLCommerz; the SSLCommerz payment gateway server is currently unavailable, so online checkout could not be completed end-to-end. Replacing SSLCommerz with Stripe is a planned follow-up and is not yet implemented.
+- The AI assistant provides general health information and triage guidance, not diagnosis; emergency cases escalate to 999. AI replies require the backend's Gemini credentials.
 - `next.config.ts` allows remote images over `https` and over `http` on any host so locally hosted API/upload URLs render during development; tighten `remotePatterns` for a locked-down production deployment if needed.
