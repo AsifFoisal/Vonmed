@@ -35,7 +35,12 @@ function getCountdownText(dateStr: string): string {
 export default function PatientOverviewPage() {
   const { user } = useAuth();
 
-  const { data: aptsData, isLoading: aptsLoading } = useQuery({
+  const {
+    data: aptsData,
+    isLoading: aptsLoading,
+    isError: aptsError,
+    refetch: refetchApts,
+  } = useQuery({
     queryKey: ["appointments", "user", "all"],
     queryFn: () =>
       apiFetch<{ appointments: Appointment[]; meta: PaginationMeta }>(
@@ -43,7 +48,12 @@ export default function PatientOverviewPage() {
       ),
   });
 
-  const { data: payData, isLoading: payLoading } = useQuery({
+  const {
+    data: payData,
+    isLoading: payLoading,
+    isError: payError,
+    refetch: refetchPay,
+  } = useQuery({
     queryKey: ["payments", "mine"],
     queryFn: () => apiFetch<{ payments: Payment[] }>("/payments/mine"),
   });
@@ -109,6 +119,25 @@ export default function PatientOverviewPage() {
           </Button>
         </div>
       </section>
+
+      {(aptsError || payError) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/5 p-4 text-sm">
+          <p className="text-foreground">
+            Some dashboard data could not be loaded. Check your connection and
+            try again.
+          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              if (aptsError) void refetchApts();
+              if (payError) void refetchPay();
+            }}
+          >
+            Retry
+          </Button>
+        </div>
+      )}
 
       {/* KPI Cards */}
       {aptsLoading || payLoading ? (

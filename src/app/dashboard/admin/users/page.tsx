@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/providers/auth-provider";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -56,7 +57,7 @@ export default function AdminUsersPage() {
   if (search.trim()) queryParams.set("search", search.trim());
   queryParams.set("limit", "50");
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin", "users", roleFilter, search],
     queryFn: () =>
       apiFetch<{ users: AdminUser[]; meta: PaginationMeta }>(
@@ -124,6 +125,32 @@ export default function AdminUsersPage() {
 
       {isLoading ? (
         <Skeleton className="h-72 rounded-2xl" />
+      ) : isError ? (
+        <div className="rounded-2xl border border-border bg-surface p-8 text-center">
+          <p className="text-sm text-muted">Unable to load users right now.</p>
+          <Button variant="outline" className="mt-3" onClick={() => refetch()}>
+            Retry
+          </Button>
+        </div>
+      ) : usersList.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border bg-surface p-12 text-center">
+          <p className="font-display text-base font-semibold text-foreground">
+            No users match these filters
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            Try a different search term or role filter.
+          </p>
+          <Button
+            variant="outline"
+            className="mt-4"
+            onClick={() => {
+              setSearch("");
+              setRoleFilter("all");
+            }}
+          >
+            Clear filters
+          </Button>
+        </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border bg-surface">
           <div className="overflow-x-auto">

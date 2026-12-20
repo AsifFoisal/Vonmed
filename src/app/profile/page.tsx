@@ -34,6 +34,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -136,7 +137,12 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
     enabled: user.role === "operator",
   });
 
-  const { data: savedData } = useQuery({
+  const {
+    data: savedData,
+    isLoading: savedLoading,
+    isError: savedError,
+    refetch: refetchSaved,
+  } = useQuery({
     queryKey: ["saved-doctors"],
     queryFn: () => apiFetch<{ doctors: DoctorCardType[] }>("/saved-doctors"),
     enabled: user.role === "user",
@@ -557,7 +563,25 @@ function ProfileWorkspace({ user }: { user: AuthUser }) {
               <h2 className="font-display text-lg font-semibold text-foreground">
                 Saved Specialists
               </h2>
-              {!savedData?.doctors || savedData.doctors.length === 0 ? (
+              {savedLoading ? (
+                <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                  <Skeleton className="h-72 rounded-2xl" />
+                  <Skeleton className="h-72 rounded-2xl" />
+                </div>
+              ) : savedError ? (
+                <div className="mt-6 rounded-2xl border border-border p-8 text-center">
+                  <p className="text-sm text-muted">
+                    Unable to load saved specialists right now.
+                  </p>
+                  <Button
+                    variant="outline"
+                    className="mt-3"
+                    onClick={() => refetchSaved()}
+                  >
+                    Retry
+                  </Button>
+                </div>
+              ) : !savedData?.doctors || savedData.doctors.length === 0 ? (
                 <div className="mt-6 rounded-2xl border border-dashed border-border p-10 text-center">
                   <Heart className="mx-auto h-8 w-8 text-muted" />
                   <p className="mt-2 font-medium text-foreground">

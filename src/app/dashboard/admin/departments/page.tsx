@@ -56,7 +56,7 @@ export default function AdminDepartmentsPage() {
     null
   );
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["departments", "admin"],
     queryFn: () =>
       apiFetch<{ departments: Department[] }>(
@@ -147,6 +147,28 @@ export default function AdminDepartmentsPage() {
 
       {isLoading ? (
         <Skeleton className="h-72 rounded-2xl" />
+      ) : isError ? (
+        <div className="rounded-2xl border border-border bg-surface p-8 text-center">
+          <p className="text-sm text-muted">
+            Unable to load departments right now.
+          </p>
+          <Button variant="outline" className="mt-3" onClick={() => refetch()}>
+            Retry
+          </Button>
+        </div>
+      ) : departments.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border bg-surface p-12 text-center">
+          <p className="font-display text-base font-semibold text-foreground">
+            No departments configured yet
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            Create your first specialty so specialists can be listed.
+          </p>
+          <Button className="mt-4" onClick={openCreate}>
+            <Plus className="h-4 w-4" />
+            Create Department
+          </Button>
+        </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border bg-surface">
           <div className="overflow-x-auto">

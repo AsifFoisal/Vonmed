@@ -31,7 +31,7 @@ export default function AdminTransactionsPage() {
   qs.set("page", String(page));
   qs.set("limit", "15");
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin", "transactions", status, from, to, page],
     queryFn: () =>
       apiFetch<{
@@ -138,6 +138,38 @@ export default function AdminTransactionsPage() {
 
       {isLoading ? (
         <Skeleton className="h-72 rounded-2xl" />
+      ) : isError ? (
+        <div className="rounded-2xl border border-border bg-surface p-8 text-center">
+          <p className="text-sm text-muted">
+            Unable to load transactions right now.
+          </p>
+          <Button variant="outline" className="mt-3" onClick={() => refetch()}>
+            Retry
+          </Button>
+        </div>
+      ) : payments.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border bg-surface p-12 text-center">
+          <p className="font-display text-base font-semibold text-foreground">
+            No transactions match these filters
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            Try a different status or date range.
+          </p>
+          {(status !== "all" || from || to) && (
+            <Button
+              variant="outline"
+              className="mt-4"
+              onClick={() => {
+                setStatus("all");
+                setFrom("");
+                setTo("");
+                setPage(1);
+              }}
+            >
+              Clear filters
+            </Button>
+          )}
+        </div>
       ) : (
         <>
           <div className="overflow-hidden rounded-2xl border border-border bg-surface">

@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Wallet, Star, TrendingUp } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatBdt, formatDateDisplay, getStatusBadgeClasses } from "@/lib/utils";
 import type { OperatorAnalytics } from "@/types/vonmed";
@@ -22,12 +23,12 @@ const OperatorMonthlyRevenueBarChart = dynamic(
 );
 
 export default function OperatorEarningsPage() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["analytics", "operator"],
     queryFn: () => apiFetch<OperatorAnalytics>("/analytics/operator"),
   });
 
-  if (isLoading || !data) {
+  if (isLoading) {
     return (
       <div className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-3">
@@ -36,6 +37,19 @@ export default function OperatorEarningsPage() {
           <Skeleton className="h-28 rounded-2xl" />
         </div>
         <Skeleton className="h-72 rounded-2xl" />
+      </div>
+    );
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="rounded-2xl border border-border bg-surface p-8 text-center">
+        <p className="text-sm text-muted">
+          Unable to load earnings analytics right now.
+        </p>
+        <Button variant="outline" className="mt-3" onClick={() => refetch()}>
+          Retry
+        </Button>
       </div>
     );
   }

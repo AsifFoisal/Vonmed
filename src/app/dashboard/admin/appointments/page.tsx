@@ -38,7 +38,7 @@ export default function AdminAppointmentsPage() {
   qs.set("page", String(page));
   qs.set("limit", "15");
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin", "appointments", status, date, page],
     queryFn: () =>
       apiFetch<{ appointments: Appointment[]; meta: PaginationMeta }>(
@@ -113,6 +113,37 @@ export default function AdminAppointmentsPage() {
 
       {isLoading ? (
         <Skeleton className="h-72 rounded-2xl" />
+      ) : isError ? (
+        <div className="rounded-2xl border border-border bg-surface p-8 text-center">
+          <p className="text-sm text-muted">
+            Unable to load bookings right now.
+          </p>
+          <Button variant="outline" className="mt-3" onClick={() => refetch()}>
+            Retry
+          </Button>
+        </div>
+      ) : appointments.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border bg-surface p-12 text-center">
+          <p className="font-display text-base font-semibold text-foreground">
+            No bookings match these filters
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            Try another status or clear the date filter.
+          </p>
+          {(status !== "all" || date) && (
+            <Button
+              variant="outline"
+              className="mt-4"
+              onClick={() => {
+                setStatus("all");
+                setDate("");
+                setPage(1);
+              }}
+            >
+              Clear filters
+            </Button>
+          )}
+        </div>
       ) : (
         <>
           <div className="overflow-hidden rounded-2xl border border-border bg-surface">
