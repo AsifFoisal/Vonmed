@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { GoogleSignInButton } from "@/components/auth/google-signin-button";
+import { VonmedLoader } from "@/components/brand/vonmed-loader";
 import {
   authDividerClass,
   authDividerLineClass,
@@ -296,7 +297,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <AuthShell mode="login" contentClassName="max-w-[400px]">
-          <div className="h-[520px]" />
+          <VonmedLoader className="min-h-[460px] bg-transparent" />
         </AuthShell>
       }
     >

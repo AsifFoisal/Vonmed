@@ -1,0 +1,213 @@
+.stage {
+  position: relative;
+  width: min(720px, 100%);
+  aspect-ratio: 720 / 420;
+  container-type: inline-size;
+  color: var(--text);
+}
+
+.mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.v {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 30;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: drawV 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.pulse {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 13;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: drawPulse 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.cross {
+  fill: var(--coral);
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 360px 118px;
+  animation: crossIn 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.word {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(14px, 5.55cqw, 40px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.von {
+  right: calc(50% + 104px);
+  right: calc(50% + 14.45cqw);
+  text-align: right;
+}
+
+.med {
+  left: calc(50% + 104px);
+  left: calc(50% + 14.45cqw);
+}
+
+.word span {
+  display: inline-block;
+  opacity: 0;
+}
+
+.von span {
+  animation: letterL 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.med span {
+  animation: letterR 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.von span:nth-child(1),
+.med span:nth-child(1) {
+  animation-delay: 0.92s;
+}
+
+.von span:nth-child(2),
+.med span:nth-child(2) {
+  animation-delay: 0.99s;
+}
+
+.von span:nth-child(3),
+.med span:nth-child(3) {
+  animation-delay: 1.06s;
+}
+
+@keyframes drawV {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  30% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  82% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+}
+
+@keyframes drawPulse {
+  0%,
+  22% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  48% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  82% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+}
+
+@keyframes crossIn {
+  0%,
+  40% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  58%,
+  82% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes letterL {
+  0% {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+  12% {
+    opacity: 1;
+    transform: none;
+  }
+  62% {
+    opacity: 1;
+  }
+  74%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes letterR {
+  0% {
+    opacity: 0;
+    transform: translateX(-26px);
+  }
+  12% {
+    opacity: 1;
+    transform: none;
+  }
+  62% {
+    opacity: 1;
+  }
+  74%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v,
+  .pulse,
+  .cross,
+  .word span {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: none;
+  }
+}

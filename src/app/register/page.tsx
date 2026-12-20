@@ -25,6 +25,7 @@ import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { GoogleSignInButton } from "@/components/auth/google-signin-button";
+import { VonmedLoader } from "@/components/brand/vonmed-loader";
 import {
   authDividerClass,
   authDividerLineClass,
@@ -489,7 +490,7 @@ export default function RegisterPage() {
     <Suspense
       fallback={
         <AuthShell mode="register" contentClassName="max-w-[440px]">
-          <div className="h-[680px]" />
+          <VonmedLoader className="min-h-[520px] bg-transparent" />
         </AuthShell>
       }
     >
