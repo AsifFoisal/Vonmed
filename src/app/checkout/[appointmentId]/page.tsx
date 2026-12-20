@@ -21,7 +21,7 @@ import { Footer } from "@/components/layout/footer";
 import { RoleGuard } from "@/components/auth/role-guard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import {
   AlertDialog,
@@ -115,10 +115,7 @@ export default function CheckoutPage() {
           </Button>
 
           {isLoading ? (
-            <VonmedLoaderPanel
-              className="min-h-[380px]"
-              label="Loading checkout"
-            />
+            <Skeleton className="h-96 rounded-2xl" />
           ) : isError || !appointment ? (
             <div className="rounded-2xl border border-border bg-surface p-8 text-center">
               <h1 className="font-display text-xl font-bold text-foreground">
@@ -211,6 +208,9 @@ export default function CheckoutPage() {
                         {formatBdt(appointment.fee)}
                       </span>
                     </div>
+                    <p className="text-[11px] text-muted">
+                      Billed in USD by Stripe at the current conversion rate.
+                    </p>
                   </div>
                 </div>
 
@@ -231,7 +231,7 @@ export default function CheckoutPage() {
                     ) : (
                       <CreditCard className="h-4 w-4" />
                     )}
-                    Pay {formatBdt(appointment.fee)} with SSLCommerz
+                    Pay {formatBdt(appointment.fee)} with Stripe
                   </Button>
 
                   {appointment.status === "pending" && (
@@ -277,7 +277,7 @@ export default function CheckoutPage() {
 
                   <p className="flex items-center justify-center gap-1.5 pt-2 text-[11px] text-muted">
                     <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                    256-bit SSLCommerz Sandbox Checkout
+                    Secure checkout powered by Stripe
                   </p>
                 </div>
               </section>

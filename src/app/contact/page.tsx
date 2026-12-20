@@ -68,7 +68,7 @@ const FAQS = [
   },
   {
     q: "How do I receive my prescription and payment receipt?",
-    a: "Once paid via SSLCommerz, you can download your official PDF invoice anytime. After your specialist completes your consultation and issues your prescription, a downloadable Prescription PDF appears in your appointment details.",
+    a: "Once paid via Stripe, you can download your official PDF invoice anytime. After your specialist completes your consultation and issues your prescription, a downloadable Prescription PDF appears in your appointment details.",
   },
   {
     q: "Is the AI Health Assistant a substitute for a doctor?",

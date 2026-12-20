@@ -1,9 +1,9 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "motion/react";
 import {
   CheckCircle2,
@@ -18,16 +18,20 @@ import { apiFetch, downloadPdfBlob } from "@/lib/api";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
-import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatBdt, formatDateDisplay } from "@/lib/utils";
 import type { Appointment } from "@/types/vonmed";
 
 function PaymentSuccessContent() {
   const sp = useSearchParams();
   const appointmentId = sp.get("appointmentId") || "";
-  const queryTranId = sp.get("tran_id") || "";
+  const sessionId = sp.get("session_id") || "";
+  const queryRef = sp.get("tran_id") || sessionId;
   const prefersReduced = useReducedMotion();
+  const queryClient = useQueryClient();
   const [downloading, setDownloading] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const confirmAttemptedRef = useRef(false);
 
   const { data, isLoading, refetch, isFetching } = useQuery({
     queryKey: ["appointment", appointmentId],
@@ -38,6 +42,42 @@ function PaymentSuccessContent() {
 
   const apt = data?.appointment;
   const isVerifiedPaid = apt?.paymentStatus === "paid";
+
+  const confirmAndRefresh = async () => {
+    if (sessionId) {
+      const res = await apiFetch<{ outcome: string }>("/payments/confirm", {
+        method: "POST",
+        body: { sessionId },
+      }).catch(() => null);
+      if (res && (res.outcome === "paid" || res.outcome === "already-paid")) {
+        await queryClient.invalidateQueries({
+          queryKey: ["appointment", appointmentId],
+        });
+      }
+    }
+    await refetch();
+  };
+
+  // Close the race before the Stripe webhook lands: sync-confirm the Session.
+  useEffect(() => {
+    if (!sessionId || !appointmentId || confirmAttemptedRef.current) return;
+    confirmAttemptedRef.current = true;
+    setVerifying(true);
+    void apiFetch<{ outcome: string }>("/payments/confirm", {
+      method: "POST",
+      body: { sessionId },
+    })
+      .then(async (res) => {
+        if (res.outcome === "paid" || res.outcome === "already-paid") {
+          await queryClient.invalidateQueries({
+            queryKey: ["appointment", appointmentId],
+          });
+          await refetch();
+        }
+      })
+      .catch(() => {})
+      .finally(() => setVerifying(false));
+  }, [sessionId, appointmentId, queryClient, refetch]);
 
   const handleInvoiceDownload = async () => {
     if (!apt) return;
@@ -58,13 +98,10 @@ function PaymentSuccessContent() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading || (verifying && !isVerifiedPaid)) {
     return (
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-16">
-        <VonmedLoaderPanel
-          className="min-h-[360px]"
-          label="Confirming your payment"
-        />
+        <Skeleton className="h-80 rounded-3xl" />
       </main>
     );
   }
@@ -98,13 +135,19 @@ function PaymentSuccessContent() {
             Payment Processing
           </h1>
           <p className="mt-2 text-sm text-muted">
-            We have not received final confirmation from the payment gateway
-            yet. Click refresh in a few moments to check verified status.
+            We have not received final confirmation from Stripe yet. Click
+            refresh in a few moments to check verified status.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button onClick={() => refetch()} disabled={isFetching}>
+            <Button
+              onClick={() => {
+                setVerifying(true);
+                void confirmAndRefresh().finally(() => setVerifying(false));
+              }}
+              disabled={isFetching || verifying}
+            >
               <RefreshCw
-                className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
+                className={`h-4 w-4 ${isFetching || verifying ? "animate-spin" : ""}`}
               />
               Refresh Payment Status
             </Button>
@@ -152,7 +195,7 @@ function PaymentSuccessContent() {
           <div className="flex justify-between">
             <span className="text-muted">Transaction ID</span>
             <span className="font-mono text-xs text-foreground">
-              {apt.payment?.transactionId || queryTranId || "Verified"}
+              {apt.payment?.transactionId || queryRef || "Verified"}
             </span>
           </div>
           <div className="flex justify-between">

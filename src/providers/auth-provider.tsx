@@ -18,7 +18,7 @@ import {
   persistSessionTokens,
   registerUnauthorizedHandler,
 } from "@/lib/api";
-import { VonmedLoader } from "@/components/brand/vonmed-loader";
+import { VonmedLogo } from "@/components/brand/vonmed-logo";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AuthUser, Role } from "@/types/vonmed";
 
@@ -216,17 +216,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   if (loading && isProtectedPath) {
     return (
       <AuthContext.Provider value={value}>
-        <div className="flex min-h-screen flex-col bg-background px-4 py-8 sm:px-6">
-          <div
-            aria-hidden="true"
-            className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-8 sm:gap-10"
-          >
-            <VonmedLoader className="bg-transparent" />
-            <div className="grid gap-4 sm:grid-cols-3">
-              <Skeleton className="h-24 rounded-2xl" />
-              <Skeleton className="hidden h-24 rounded-2xl sm:block" />
-              <Skeleton className="hidden h-24 rounded-2xl sm:block" />
+        <div className="min-h-screen bg-background px-6 py-8">
+          <div className="mx-auto max-w-6xl space-y-6">
+            <div className="flex items-center justify-between border-b border-border pb-4">
+              <VonmedLogo href="" />
+              <Skeleton className="h-9 w-36 rounded-full" />
             </div>
+            <div className="grid gap-6 md:grid-cols-3">
+              <Skeleton className="h-32 rounded-2xl" />
+              <Skeleton className="h-32 rounded-2xl" />
+              <Skeleton className="h-32 rounded-2xl" />
+            </div>
+            <Skeleton className="h-72 rounded-2xl" />
           </div>
         </div>
       </AuthContext.Provider>

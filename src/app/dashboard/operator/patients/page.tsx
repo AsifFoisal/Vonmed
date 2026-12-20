@@ -23,7 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { VonmedLoaderPanel } from "@/components/brand/vonmed-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -691,10 +691,7 @@ export default function OperatorPatientsQueuePage() {
       </div>
 
       {isLoading ? (
-        <VonmedLoaderPanel
-          className="min-h-[320px]"
-          label="Loading patient queue"
-        />
+        <Skeleton className="h-72 rounded-2xl" />
       ) : isError ? (
         <div className="rounded-2xl border border-border bg-surface p-8 text-center">
           <p className="text-sm text-muted">Unable to load patient queue.</p>
@@ -818,10 +815,10 @@ export default function OperatorPatientsQueuePage() {
             </div>
 
             {detailLoading || !activeApt ? (
-              <VonmedLoaderPanel
-                className="mt-6 min-h-[260px]"
-                label="Loading consultation details"
-              />
+              <div className="mt-6 space-y-4">
+                <Skeleton className="h-28 rounded-2xl" />
+                <Skeleton className="h-48 rounded-2xl" />
+              </div>
             ) : (
               <ConsultDrawerBody
                 key={activeApt._id}

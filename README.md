@@ -1,6 +1,6 @@
 # Vonmed — Next-Gen Telehealth & Specialist Care Booking Platform
 
-A production-grade Next.js App Router frontend for **Vonmed**, a Bangladesh-focused telehealth and specialist booking platform. Patients can find BMDC-verified specialists, book clinic or online slots, pay through SSLCommerz sandbox, consult an AI triage assistant, and manage prescriptions and invoices. Doctors run their schedule, patient queue and earnings from a dedicated workspace, while administrators verify doctors, manage users, departments, appointments and transactions.
+A production-grade Next.js App Router frontend for **Vonmed**, a Bangladesh-focused telehealth and specialist booking platform. Patients can find BMDC-verified specialists, book clinic or online slots, pay securely through Stripe Checkout, consult an AI triage assistant, and manage prescriptions and invoices. Doctors run their schedule, patient queue and earnings from a dedicated workspace, while administrators verify doctors, manage users, departments, appointments and transactions.
 
 The UI is built from the refreshed **Vonmed design system** and consumes the external **Vonmed REST API** configured through `NEXT_PUBLIC_API_URL`. This repository is **frontend-only**: there are no API route handlers, no database, no Drizzle/Postgres code and no mock data. The Companion Express + MongoDB API lives in the sibling `server/` directory.
 
@@ -26,12 +26,12 @@ Both apps are deployed on Vercel, with the backend connected to MongoDB Atlas an
 - **Home** (`/`) — animated blue hero with a prominent specialty/department select (populated from `/departments`) + city search input that routes to `/doctors?department=<slug>&location=<city>`, secondary "Talk to AI Health Assistant" CTA, live platform stats, department grid, featured BMDC-verified specialists, how-it-works steps, rotating patient testimonials and emergency guidance (999 / 16263).
 - **Find doctors** (`/doctors`) — URL-synced filters for search, department, city, BDT fee range, sort order and verified-only toggle with server pagination; save/unsave specialists.
 - **Doctor profile** (`/doctors/[id]`) — profile, BMDC licence number, clinic, conditions treated, patient reviews, 14-day bookable slots grouped by date and a booking dialog with optional symptoms (≤500 chars) leading into checkout.
-- **Vonmed AI assistant** (`/ai-assistant`) — multi-turn triage chat sending the latest 12 messages to `POST /ai/chat`; renders urgency badges, emergency 999 escalation, recommended departments and bookable specialist cards.
+- **Vonmed AI assistant** (`/ai-assistant`) — multi-turn triage chat sending the latest 12 messages to `POST /ai/chat`; renders urgency badges, emergency 999 escalation, recommended departments and bookable specialist cards. A floating 3D **Medi-Bot** doctor robot (Three.js, lazy-loaded) sits at the bottom-right of every page; clicking it opens a compact chat panel backed by the same endpoint.
 - **About** and **Contact** — editorial content, emergency/support cards, FAQ accordion and a validated support ticket form that surfaces the created ticket reference.
-- **Checkout** (`/checkout/[appointmentId]`) — order summary, SSLCommerz sandbox notice, payment initialisation/redirect and pending-appointment cancellation that releases the slot.
-- **Payment results** (`/payments/success|fail|cancel`) — read the callback's `appointmentId` / `tran_id`, verify the appointment through the API, show downloadable PDF invoice and retry/contact actions.
+- **Checkout** (`/checkout/[appointmentId]`) — order summary, Stripe Checkout redirect (billed in USD), payment initialisation and pending-appointment cancellation that releases the slot.
+- **Payment results** (`/payments/success|fail|cancel`) — the success page sync-confirms the Stripe `session_id` via `POST /payments/confirm`, verifies the appointment through the API and shows a downloadable PDF invoice plus retry/contact actions.
 - **Profile** (`/profile`) — personal details, avatar upload via `POST /uploads`, password change, saved specialists for patients and professional credentials (department, BMDC licence, clinic, experience, fee, conditions treated) for operators.
-- **Login / Register** — email + password and Google Identity Services sign-in (GIS script loaded on demand); demo account quick-fill; password checklist; two selectable role cards (Patient / Doctor-Operator); `callbackUrl` is preserved from protected routes, forwarded between login/register and honoured after password or Google auth when the path is safe and role-compatible (otherwise falls back to the role dashboard).
+- **Login / Register** — email + password and Google Identity Services sign-in (GIS script loaded on demand); demo account quick-fill; password checklist; two selectable role cards (Patient / Doctor-Operator); optional profile photo uploaded from a file with instant preview (via the public signup-avatar endpoint to ImgBB) or pasted as a direct image URL; `callbackUrl` is preserved from protected routes, forwarded between login/register and honoured after password or Google auth when the path is safe and role-compatible (otherwise falls back to the role dashboard).
 - **Patient dashboard** — overview KPIs and next appointment, upcoming/completed/cancelled appointment tabs (cancel with reason, review completed visits, downloadable invoice/prescription PDFs), payment history with receipts, saved specialists.
 
 ### Doctor / operator workspace (`/dashboard/operator`)
@@ -49,7 +49,7 @@ Both apps are deployed on Vercel, with the backend connected to MongoDB Atlas an
 - **Users** — search, role filter, role reassignment, suspend/reactivate, with guards against changing your own role or suspending yourself.
 - **Departments** — full CRUD for specialties with auto-generated slug, Lucide icon picker, active toggle and deactivate action.
 - **Appointments** — platform-wide ledger with status/date filters, detail dialog, invoice PDF download and pagination.
-- **Transactions** — SSLCommerz payment ledger with volume summary, status/date filters, party columns and pagination.
+- **Transactions** — Stripe payment ledger with volume summary, status/date filters, party columns and pagination.
 
 ### Platform-wide
 
@@ -91,7 +91,7 @@ Both apps are deployed on Vercel, with the backend connected to MongoDB Atlas an
 
 - Node.js **20.9+** (see `engines` in `package.json`)
 - npm
-- The **Vonmed API** (Express + MongoDB + ImgBB + Gemini + SSLCommerz + Google OAuth). The live API is at `https://vonmed-server.vercel.app/api`; the source lives in the sibling `server/` directory and at [`AsifFoisal/Vonmed-Server`](https://github.com/AsifFoisal/Vonmed-Server).
+- The **Vonmed API** (Express + MongoDB + ImgBB + Gemini + Stripe + Google OAuth). The live API is at `https://vonmed-server.vercel.app/api`; the source lives in the sibling `server/` directory and at [`AsifFoisal/Vonmed-Server`](https://github.com/AsifFoisal/Vonmed-Server).
 
 ### 1. Clone and install
 
@@ -171,11 +171,11 @@ The login screen also offers one-click quick-fill chips for these accounts.
 | Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `GET /auth/me` |
 | Public | `GET /departments`, `GET /doctors`, `GET /doctors/featured`, `GET /doctors/:id`, `GET /doctors/:id/slots`, `GET /stats/public`, `GET /testimonials`, `POST /ai/chat`, `POST /contact` |
 | User | `PATCH /users/me`, `PATCH /users/me/password`, `POST /uploads`, `GET /saved-doctors`, `POST /saved-doctors`, `DELETE /saved-doctors/:doctorId` |
-| Patient | `POST /appointments`, `GET /appointments/mine`, `GET /appointments/:id`, `PATCH /appointments/:id/cancel`, `POST /reviews`, `GET /payments/mine`, `POST /payments/init`, `GET /appointments/:id/invoice`, `GET /appointments/:id/prescription.pdf` |
+| Patient | `POST /appointments`, `GET /appointments/mine`, `GET /appointments/:id`, `PATCH /appointments/:id/cancel`, `POST /reviews`, `GET /payments/mine`, `POST /payments/init`, `POST /payments/confirm`, `GET /appointments/:id/invoice`, `GET /appointments/:id/prescription.pdf` |
 | Operator | `GET /slots/mine`, `POST /slots`, `PATCH /slots/:id`, `DELETE /slots/:id`, `GET /appointments/operator`, `PATCH /appointments/:id/status`, `PATCH /appointments/:id/attendance`, `POST /appointments/:id/prescription`, `GET /analytics/operator` |
 | Admin | `GET /analytics/admin`, `GET /admin/doctors`, `PATCH /admin/doctors/:id/verify`, `PATCH /admin/doctors/:id/badge`, `GET /admin/users`, `PATCH /admin/users/:id/role`, `PATCH /admin/users/:id/suspend`, `GET /admin/appointments`, `GET /admin/transactions`, `GET /admin/contact-tickets`, `PATCH /admin/contact-tickets/:id`, `POST /departments`, `PATCH /departments/:id`, `DELETE /departments/:id` |
 
-> If the backend is offline, screens show graceful error states with retry instead of fabricated data. Payments run in the **SSLCommerz sandbox** — the UI displays the sandbox checkout notice.
+> If the backend is offline, screens show graceful error states with retry instead of fabricated data. Payments redirect to **Stripe-hosted Checkout** (fees are converted from BDT to USD because Stripe does not support BDT).
 
 ### Contract compatibility notes
 
@@ -186,7 +186,6 @@ The login screen also offers one-click quick-fill chips for these accounts.
 - `GET /departments` returns inactive departments for authenticated admins automatically (the admin page's `includeInactive=true` query is harmless).
 - Admin and operator analytics responses use the server's `summary` / `monthly` / `recentPayments` and `revenueByMonth` / `topDepartments` / `roleBreakdown` shapes.
 - AI chat input is capped client-side at 2000 characters and the request sends the last 12 messages ending with the user turn, matching the server validator.
-- The former `/sslcommerz-sandbox` route is not part of this client.
 
 ---
 
@@ -284,6 +283,7 @@ The project is live on Vercel at [`https://vonmed.vercel.app`](https://vonmed.ve
    - `NEXT_PUBLIC_API_URL` — deployed Vonmed API URL ending in `/api` (live: `https://vonmed-server.vercel.app/api`)
    - `NEXT_PUBLIC_SITE_URL` — the production origin (live: `https://vonmed.vercel.app`)
    - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` — optional; add the Vercel domain to the Google OAuth authorised JavaScript origins
+   - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — Stripe publishable key (`pk_test_...` / `pk_live_...`); the secret and webhook keys live in the backend
    - `JWT_SECRET` — **exactly the same** HS256 secret configured on the backend
 3. Deploy (`npm run build` runs automatically). Verify `/`, `/doctors`, `/login` and a protected route redirect against the production URL.
 4. On the backend, allow the frontend origin in `FRONTEND_URL` (CORS + payment redirects) and set `BACKEND_URL` to the API origin.
@@ -294,6 +294,6 @@ The project is live on Vercel at [`https://vonmed.vercel.app`](https://vonmed.ve
 
 - The client reads live data from the deployed Vonmed API at `https://vonmed-server.vercel.app/api` (health check verified; public stats, departments, doctors and featured doctors return seeded production data). Private dashboards, checkout and payment callbacks require a signed-in seeded account.
 - Google sign-in requires a valid `NEXT_PUBLIC_GOOGLE_CLIENT_ID`; otherwise the button explains that Google sign-in isn't configured.
-- Payments currently use the SSLCommerz integration (sandbox by default) and the UI copy reflects SSLCommerz; the SSLCommerz payment gateway server is currently unavailable, so online checkout could not be completed end-to-end. Replacing SSLCommerz with Stripe is a planned follow-up and is not yet implemented.
+- Payments use **Stripe-hosted Checkout**: the backend creates Checkout Sessions, the success page sync-confirms via `POST /payments/confirm` and the webhook fulfils asynchronously. Set `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` in the server `.env` and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` in `.env.local` to go live. Stripe does not support BDT, so consultation fees are converted to USD at the backend's configured `STRIPE_BDT_PER_USD` rate (default 120). Use Stripe test card `4242 4242 4242 4242` in test mode.
 - The AI assistant provides general health information and triage guidance, not diagnosis; emergency cases escalate to 999. AI replies require the backend's Gemini credentials.
 - `next.config.ts` allows remote images over `https` and over `http` on any host so locally hosted API/upload URLs render during development; tighten `remotePatterns` for a locked-down production deployment if needed.

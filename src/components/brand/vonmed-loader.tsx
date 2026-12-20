@@ -13,34 +13,6 @@ interface VonmedLoaderProps {
  * deep-navy dark palette automatically, and animation stops for users who
  * prefer reduced motion.
  */
-interface VonmedLoaderPanelProps {
-  className?: string;
-  label?: string;
-}
-
-/**
- * Centered loading card used as the data-loading state for pages and
- * sections. Shows the animated Vonmed mark in place of plain skeletons.
- */
-export function VonmedLoaderPanel({
-  className,
-  label = "Loading Vonmed",
-}: VonmedLoaderPanelProps) {
-  return (
-    <div
-      className={cn(
-        "flex min-h-[280px] w-full items-center justify-center rounded-2xl border border-border bg-surface p-6",
-        className
-      )}
-    >
-      <VonmedLoader
-        label={label}
-        className="max-w-[280px] bg-transparent"
-      />
-    </div>
-  );
-}
-
 export function VonmedLoader({
   className,
   label = "Loading Vonmed",
