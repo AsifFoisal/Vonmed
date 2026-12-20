@@ -135,6 +135,9 @@ export default function AdminOverviewPage() {
           <p className="mt-3 font-display text-3xl font-bold text-primary">
             {formatBdt(data.summary.totalRevenue)}
           </p>
+          <p className="mt-1 text-xs text-muted">
+            Live collected total from Stripe
+          </p>
         </div>
 
         <div className="rounded-2xl border border-border bg-surface p-5">

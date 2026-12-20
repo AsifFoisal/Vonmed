@@ -44,7 +44,7 @@ Both apps are deployed on Vercel, with the backend connected to MongoDB Atlas an
 
 ### Admin console (`/dashboard/admin`)
 
-- **Overview** — platform revenue, users, doctors, pending verifications, active appointments, revenue/department charts, role breakdown, recent contact tickets with resolve/reopen and shortcuts.
+- **Overview** — platform revenue sourced live from the connected Stripe account (exact collected total converted to BDT), users, doctors, pending verifications, active appointments, revenue/department charts, role breakdown, recent contact tickets with resolve/reopen and shortcuts.
 - **Doctors** — pending/approved/rejected verification tabs, search, licence document preview, approve/reject with feedback, verified-badge toggle and account suspension.
 - **Users** — search, role filter, role reassignment, suspend/reactivate, with guards against changing your own role or suspending yourself.
 - **Departments** — full CRUD for specialties with auto-generated slug, Lucide icon picker, active toggle and deactivate action.
