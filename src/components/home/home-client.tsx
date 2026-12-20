@@ -215,7 +215,7 @@ function SeeAllCard() {
   return (
     <Link
       href="/doctors"
-      className="flex aspect-square items-center justify-center gap-2 rounded-[22px] bg-elevated text-[14px] font-semibold text-foreground transition-all duration-200 hover:-translate-y-1 hover:bg-[#e9eef5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 dark:hover:bg-elevated/70"
+      className="flex aspect-square items-center justify-center gap-2 rounded-[22px] bg-elevated text-[14px] font-semibold text-foreground transition-all duration-200 hover:-translate-y-1 hover:bg-[#dfeafa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 dark:hover:bg-elevated/70"
     >
       <span>See all</span>
       <ArrowRight className="h-4 w-4" />
