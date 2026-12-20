@@ -17,7 +17,6 @@ import {
   Star,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
   MapPin,
   Stethoscope,
 } from "lucide-react";
@@ -25,6 +24,13 @@ import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { DoctorCard } from "@/components/doctors/doctor-card";
 import { DepartmentIcon } from "@/components/departments/department-icon";
 import { MotionReveal, AnimatedCounter } from "@/components/motion/primitives";
@@ -356,48 +362,60 @@ export function HomeClient() {
                   onSubmit={handleHeroSearch}
                   role="search"
                   aria-label="Find a specialist"
-                  className="mt-7 max-w-[590px] rounded-[20px] border border-border bg-elevated/70 p-2 shadow-[0_12px_32px_-18px_rgba(15,23,42,0.25)] backdrop-blur-sm"
+                  className="mt-6 max-w-[590px] rounded-[18px] border border-border bg-elevated/70 p-1.5 shadow-[0_10px_26px_-18px_rgba(15,23,42,0.28)] backdrop-blur-sm"
                 >
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
-                    <div className="flex min-w-0 flex-1 flex-col justify-center rounded-[14px] bg-surface px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-primary/35">
+                    <div className="flex min-w-0 flex-[1.15] flex-col justify-center rounded-[13px] bg-surface px-3 py-1.5 focus-within:ring-2 focus-within:ring-primary/35">
                       <label
                         htmlFor="hero-department"
-                        className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted"
+                        className="flex items-center gap-1 whitespace-nowrap text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted"
                       >
                         <Stethoscope
-                          className="h-3 w-3 text-primary"
+                          className="h-2.5 w-2.5 text-primary"
                           aria-hidden="true"
                         />
                         Specialty / Department
                       </label>
-                      <div className="relative mt-1">
-                        <select
+                      <Select
+                        value={heroDepartment}
+                        onValueChange={setHeroDepartment}
+                        disabled={deptLoading}
+                      >
+                        <SelectTrigger
                           id="hero-department"
-                          value={heroDepartment}
-                          onChange={(e) => setHeroDepartment(e.target.value)}
-                          disabled={deptLoading}
-                          className="w-full cursor-pointer appearance-none bg-transparent pr-5 text-[13.5px] font-medium text-foreground outline-none disabled:cursor-wait disabled:opacity-60"
+                          className="mt-1 h-auto w-full gap-1 rounded-none border-0 bg-transparent p-0 text-[13px] font-medium leading-[18px] text-foreground shadow-none focus:outline-none focus:ring-0 disabled:cursor-wait disabled:opacity-60 [&>svg]:h-3.5 [&>svg]:w-3.5"
                         >
-                          <option value="all" className="bg-surface text-foreground">
+                          <SelectValue placeholder="All departments">
                             {deptLoading
                               ? "Loading departments..."
-                              : "All departments"}
-                          </option>
+                              : heroDepartment === "all"
+                                ? "All departments"
+                                : departments.find(
+                                    (d) => d.slug === heroDepartment
+                                  )?.name ?? "All departments"}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent
+                          sideOffset={6}
+                          className="min-w-[200px] max-h-64"
+                        >
+                          <SelectItem
+                            value="all"
+                            className="py-1.5 pl-8 pr-3 text-[13px]"
+                          >
+                            All departments
+                          </SelectItem>
                           {departments.map((dept) => (
-                            <option
+                            <SelectItem
                               key={dept._id}
                               value={dept.slug}
-                              className="bg-surface text-foreground"
+                              className="py-1.5 pl-8 pr-3 text-[13px]"
                             >
                               {dept.name}
-                            </option>
+                            </SelectItem>
                           ))}
-                        </select>
-                        <ChevronDown
-                          className="pointer-events-none absolute right-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-                          aria-hidden="true"
-                        />
-                      </div>
+                        </SelectContent>
+                      </Select>
                     </div>
 
                     <div
@@ -405,13 +423,13 @@ export function HomeClient() {
                       className="hidden w-px self-stretch bg-border sm:block"
                     />
 
-                    <div className="flex min-w-0 flex-1 flex-col justify-center rounded-[14px] bg-surface px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-primary/35">
+                    <div className="flex min-w-0 flex-[0.85] flex-col justify-center rounded-[13px] bg-surface px-3 py-1.5 focus-within:ring-2 focus-within:ring-primary/35">
                       <label
                         htmlFor="hero-city"
-                        className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted"
+                        className="flex items-center gap-1 whitespace-nowrap text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted"
                       >
                         <MapPin
-                          className="h-3 w-3 text-primary"
+                          className="h-2.5 w-2.5 text-primary"
                           aria-hidden="true"
                         />
                         City
@@ -424,15 +442,15 @@ export function HomeClient() {
                         placeholder="e.g. Dhaka, Chattogram"
                         maxLength={80}
                         autoComplete="address-level2"
-                        className="mt-1 w-full bg-transparent text-[13.5px] font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted/65"
+                        className="mt-1 w-full bg-transparent text-[13px] font-medium leading-[18px] text-foreground outline-none placeholder:font-normal placeholder:text-muted/65"
                       />
                     </div>
 
                     <button
                       type="submit"
-                      className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-primary px-5 py-3 text-[13.5px] font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-elevated active:scale-[0.99]"
+                      className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[13px] bg-primary px-4 py-2.5 text-[13px] font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-elevated active:scale-[0.99] sm:py-0"
                     >
-                      <Search className="h-4 w-4" aria-hidden="true" />
+                      <Search className="h-3.5 w-3.5" aria-hidden="true" />
                       Find Specialists
                     </button>
                   </div>
